@@ -218,6 +218,21 @@ calibrates the integer network as `gen_vectors.py` does and scores the float, di
 versions on the evaluation frames (`results/model/`). `eval_snr.py` gives the accuracy of
 the float networks at every SNR.
 
+## Citation
+
+The layers and designs are described in the letter *Optimization of AIE-oriented CNN
+Accelerators for Edge Network Functions*, submitted to IEEE Embedded Systems Letters. If you
+use them, please cite:
+
+```bibtex
+@unpublished{sugiyama2026fftconv,
+  author = {Sugiyama, Pedro T. and Coutinho, F{\'a}bio D. L. and Oliveira, Arnaldo S. R.},
+  title  = {Optimization of {AIE}-oriented {CNN} Accelerators for Edge Network Functions},
+  note   = {Submitted to IEEE Embedded Systems Letters},
+  year   = {2026}
+}
+```
+
 ## Licence
 
 MIT, see `LICENSE`. The files derived from the AMD RadioML reference design, the dense and
