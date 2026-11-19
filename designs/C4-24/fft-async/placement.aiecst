@@ -1,0 +1,872 @@
+{
+  "NodeConstraints": {
+    "aie_dut.dut.mac_w1[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w1[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w1[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w1[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w1[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w1[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w1[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w1[2].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w1[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w1[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w1[3].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w1[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w1[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w1[4].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w1[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w1[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w1[5].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w1[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 14,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.front_w1": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w1.FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 12,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.s2s_w1": {
+      "tile": {
+        "tile_type": "core",
+        "column": 13,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.cat_w1.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 15,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.mac_w3[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[2].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[3].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[4].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w3[5].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w3[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w3[6].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[6].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[6].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w3[7].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[7].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[7].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w3[8].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[8].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[8].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w3[9].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[9].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[9].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w3[10].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[10].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[10].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 20,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w3[11].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w3[11].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w3[11].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 21,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.front_w3_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w3[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 16,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.front_w3_1.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w3[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 17,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.front_w3_2.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w3[2].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 18,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.scat_w3.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 19,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.catA_w3.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 22,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.catB_w3.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 22,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.root_w3.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 22,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.mac_w5[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w5[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w5[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w5[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w5[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w5[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w5[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w5[2].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w5[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w5[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w5[3].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w5[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w5[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w5[4].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w5[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w5[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w5[5].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w5[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.front_w5_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w5[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 23,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.front_w5_1.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w5[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 24,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.scat_w5.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 25,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.cat_w5.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 26,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.mac_w7[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w7[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w7[0].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w7[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w7[1].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w7[1].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w7[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.inv_w7[2].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.sav_w7[2].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.mac_w7[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w7[3].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w7[3].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w7[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w7[4].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w7[4].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.mac_w7[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.inv_w7[5].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.sav_w7[5].kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 29,
+        "row": 5
+      }
+    },
+    "aie_dut.dut.front_w7_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 7
+      }
+    },
+    "aie_dut.dut.fwd_w7[0].FFTwinproc.m_fftKernels[0]": {
+      "tile": {
+        "tile_type": "core",
+        "column": 27,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.s2s_w7": {
+      "tile": {
+        "tile_type": "core",
+        "column": 28,
+        "row": 6
+      }
+    },
+    "aie_dut.dut.cat_w7.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 30,
+        "row": 4
+      }
+    },
+    "aie_dut.dut.layer_w2_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 15,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.layer_w4_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 22,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.layer_w6_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 26,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.layer_w8_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 30,
+        "row": 3
+      }
+    },
+    "aie_dut.dut.layer_w10_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 30,
+        "row": 2
+      }
+    },
+    "aie_dut.dut.layer_w12_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 30,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.layer_w14_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 30,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.layer_w16_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 31,
+        "row": 0
+      }
+    },
+    "aie_dut.dut.layer_w17_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 31,
+        "row": 1
+      }
+    },
+    "aie_dut.dut.layer_w18_0.kk": {
+      "tile": {
+        "tile_type": "core",
+        "column": 31,
+        "row": 2
+      }
+    }
+  }
+}

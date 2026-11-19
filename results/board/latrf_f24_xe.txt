@@ -1,0 +1,42 @@
+AIE pipeline latency (run first)  115.59 us  (144487 cycles)
+Wall clock input->output  122.29 us   run() call 883.70 us   settle 0 us   total 1006.05 us
+AIE pipeline latency (run first)  115.62 us  (144520 cycles)
+Wall clock input->output  122.38 us   run() call 888.83 us   settle 0 us   total 1011.27 us
+AIE pipeline latency (run first)  115.56 us  (144446 cycles)
+Wall clock input->output  122.84 us   run() call 884.60 us   settle 0 us   total 1007.52 us
+AIE pipeline latency (run first)  115.89 us  (144861 cycles)
+Wall clock input->output  118.80 us   run() call 925.20 us   settle 0 us   total 1044.06 us
+AIE pipeline latency (run first)  115.60 us  (144502 cycles)
+Wall clock input->output  119.18 us   run() call 915.79 us   settle 0 us   total 1035.04 us
+AIE pipeline latency (run first)  115.58 us  (144481 cycles)
+Wall clock input->output  123.65 us   run() call 888.88 us   settle 0 us   total 1012.62 us
+AIE pipeline latency (run first)  115.56 us  (144452 cycles)
+Wall clock input->output  118.58 us   run() call 887.29 us   settle 0 us   total 1005.93 us
+AIE pipeline latency (run first)  115.56 us  (144451 cycles)
+Wall clock input->output  118.68 us   run() call 926.08 us   settle 0 us   total 1044.88 us
+AIE pipeline latency (run first)  115.60 us  (144505 cycles)
+Wall clock input->output  120.14 us   run() call 906.43 us   settle 0 us   total 1026.63 us
+AIE pipeline latency (run first)  115.58 us  (144473 cycles)
+Wall clock input->output  117.32 us   run() call 959.77 us   settle 0 us   total 1077.15 us
+AIE pipeline latency (run first)  115.60 us  (144505 cycles)
+Wall clock input->output  119.12 us   run() call 892.11 us   settle 0 us   total 1011.29 us
+AIE pipeline latency (run first)  115.59 us  (144485 cycles)
+Wall clock input->output  121.10 us   run() call 892.50 us   settle 0 us   total 1013.66 us
+AIE pipeline latency (run first)  115.60 us  (144502 cycles)
+Wall clock input->output  127.21 us   run() call 895.84 us   settle 0 us   total 1023.11 us
+AIE pipeline latency (run first)  115.62 us  (144529 cycles)
+Wall clock input->output  122.12 us   run() call 886.01 us   settle 0 us   total 1008.20 us
+AIE pipeline latency (run first)  115.61 us  (144507 cycles)
+Wall clock input->output  124.12 us   run() call 883.20 us   settle 0 us   total 1007.40 us
+AIE pipeline latency (run first)  115.57 us  (144466 cycles)
+Wall clock input->output  123.05 us   run() call 886.01 us   settle 0 us   total 1009.12 us
+AIE pipeline latency (run first)  115.57 us  (144462 cycles)
+Wall clock input->output  122.77 us   run() call 889.00 us   settle 0 us   total 1011.87 us
+AIE pipeline latency (run first)  115.61 us  (144507 cycles)
+Wall clock input->output  121.51 us   run() call 885.44 us   settle 0 us   total 1007.01 us
+AIE pipeline latency (run first)  115.59 us  (144489 cycles)
+Wall clock input->output  121.62 us   run() call 882.08 us   settle 0 us   total 1003.76 us
+AIE pipeline latency (run first)  115.60 us  (144503 cycles)
+Wall clock input->output  120.70 us   run() call 885.52 us   settle 0 us   total 1006.28 us
+AIE pipeline latency (run first)  115.90 us  (144873 cycles)
+Wall clock input->output  119.80 us   run() call 928.51 us   settle 0 us   total 1048.37 us

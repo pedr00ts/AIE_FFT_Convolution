@@ -1,0 +1,57 @@
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  Successfully read input file data/data_iq_board.txt
+PASSED:  Successfully read input file data/w18_softmax_lut-rtp.txt
+PASSED:  Successfully read input file data/w16_0_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_1_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_biases-rtp.txt
+PASSED:  Successfully read input file data/w16_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w17_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w17_weights-rtp.txt
+PASSED:  Successfully read input file data/w17_biases-rtp.txt
+PASSED:  Successfully read input file data/w18_weights-rtp.txt
+PASSED:  Successfully read input file data/w18_biases-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w1_biases-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w3_biases-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_6-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_7-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_8-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_9-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_10-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_11-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w5_biases-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w7_biases-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w7_hfft_5-rtp.txt
+PASSED:  read input and RTP files
+PASSED:  70 RTPs transferred
+inferences 1248
+output window 81458066 cycles = 65166.45 us
+interval_us 52.259   (window / (N-1))
+throughput 19135.6 inf/s
+wall clock 71167.4 us total, 57.025 us per inference
+wrote board_out.txt

@@ -1,0 +1,14 @@
+numpy float forward vs Keras on 64 frames: 100.0% argmax agreement
+
+calibrated on 624 frames; per-layer plan:
+    w1  K=31 T=1024  ACT_SHIFT=18  NFFT=256 blocks=5   HS=4 SF=8 SM=14 SI=0  cint16
+    w3  K=31 T=512   ACT_SHIFT=18  NFFT=128 blocks=6   HS=3 SF=7 SM=15 SI=0  cint16
+    w5  K=31 T=256   ACT_SHIFT=14  NFFT=128 blocks=3   HS=3 SF=4 SM=14 SI=0  cint16
+
+mode        overall   SNR>=0  (fft:<layer> = FFT in that layer only; noise:<layer> = direct + matched random noise there)
+float        58.53%   85.17%
+direct       58.46%   84.93%
+fft          55.28%   80.57%
+
+direct vs fft: only direct right 880, only fft right 483, McNemar p = 3.32e-27; predictions agree on 69.42%
+wrote quant_C3-24-K31.png / .pdf / .json / _preds.npz

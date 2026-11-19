@@ -1,0 +1,23 @@
+__pycache__/
+.venv/
+# build and simulation outputs of the designs
+Work/
+.Xil/
+libadf.a
+log
+*.log
+*.db
+*.xpe
+x86simulator_output*/
+aiesimulator_output*/
+vitis_analyzer*
+pl_sample_counts*
+ISS_RPC_SERVER_PORT
+.AIE_SIM_CMD_LINE_OPTIONS
+.crashReporter
+temp/
+host/*.exe
+full/
+data_iq_board.txt
+system/build/
+*.out

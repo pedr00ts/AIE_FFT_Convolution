@@ -1,0 +1,99 @@
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  Successfully read input file data/data_iq_board.txt
+PASSED:  Successfully read input file data/w1_weights_0-rtp.txt
+PASSED:  Successfully read input file data/w1_biases_0-rtp.txt
+PASSED:  Successfully read input file data/w1_weights_1-rtp.txt
+PASSED:  Successfully read input file data/w1_biases_1-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_0-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_0-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_1-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_1-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_2-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_2-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_3-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_3-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_4-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_4-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_5-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_5-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_6-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_6-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_7-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_7-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_8-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_8-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_9-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_9-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_10-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_10-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_11-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_11-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_12-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_12-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_13-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_13-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_14-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_14-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_15-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_15-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_16-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_16-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_17-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_17-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_18-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_18-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_19-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_19-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_20-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_20-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_21-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_21-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_22-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_22-rtp.txt
+PASSED:  Successfully read input file data/w3_weights_23-rtp.txt
+PASSED:  Successfully read input file data/w3_biases_23-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_0-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_0-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_1-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_1-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_2-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_2-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_3-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_3-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_4-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_4-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_5-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_5-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_6-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_6-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_7-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_7-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_8-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_8-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_9-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_9-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_10-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_10-rtp.txt
+PASSED:  Successfully read input file data/w5_weights_11-rtp.txt
+PASSED:  Successfully read input file data/w5_biases_11-rtp.txt
+PASSED:  Successfully read input file data/w18_softmax_lut-rtp.txt
+PASSED:  Successfully read input file data/w16_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w17_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w16_0_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_1_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_biases-rtp.txt
+PASSED:  Successfully read input file data/w17_weights-rtp.txt
+PASSED:  Successfully read input file data/w17_biases-rtp.txt
+PASSED:  Successfully read input file data/w18_weights-rtp.txt
+PASSED:  Successfully read input file data/w18_biases-rtp.txt
+PASSED:  read input and RTP files
+PASSED:  86 RTPs transferred
+inferences 1248
+output window 59859557 cycles = 47887.65 us
+interval_us 38.402   (window / (N-1))
+throughput 26040.1 inf/s
+wall clock 53119.2 us total, 42.563 us per inference
+wrote board_out.txt

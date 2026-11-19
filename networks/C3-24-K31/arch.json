@@ -1,0 +1,20 @@
+{
+  "filters": 24,
+  "dense": 64,
+  "kernels": [
+    31,
+    31,
+    31,
+    0,
+    0,
+    0,
+    0
+  ],
+  "conv_layers": [
+    "conv1D_w1",
+    "conv1D_w3",
+    "conv1D_w5"
+  ],
+  "subsample": 4096,
+  "val_frac": 0.05
+}

@@ -1,0 +1,9 @@
+# Versions of the machine that ran the flow, with Python 3.10.
+numpy==2.2.6
+h5py==3.14.0
+matplotlib==3.10.9
+# Only for model/: training (train.py) and the float and integer models (quant_eval.py,
+# eval_snr.py), which load the trained Keras models.
+tensorflow==2.21.0
+scikit-learn==1.7.2
+seaborn==0.13.2

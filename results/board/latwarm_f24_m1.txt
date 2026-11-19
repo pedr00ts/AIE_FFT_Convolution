@@ -1,0 +1,76 @@
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  Successfully read input file data/data_iq.txt
+PASSED:  Successfully read input file data/w18_softmax_lut-rtp.txt
+PASSED:  Successfully read input file data/w16_0_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_1_weights-rtp.txt
+PASSED:  Successfully read input file data/w16_biases-rtp.txt
+PASSED:  Successfully read input file data/w16_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w17_selu_lut-rtp.txt
+PASSED:  Successfully read input file data/w17_weights-rtp.txt
+PASSED:  Successfully read input file data/w17_biases-rtp.txt
+PASSED:  Successfully read input file data/w18_weights-rtp.txt
+PASSED:  Successfully read input file data/w18_biases-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w1_biases-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_6-rtp.txt
+PASSED:  Successfully read input file data/w1_hfft_7-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w3_biases-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_6-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_7-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_8-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_9-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_10-rtp.txt
+PASSED:  Successfully read input file data/w3_hfft_11-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_0-rtp.txt
+PASSED:  Successfully read input file data/w5_biases-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_1-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_2-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_3-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_4-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_5-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_6-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_7-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_8-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_9-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_10-rtp.txt
+PASSED:  Successfully read input file data/w5_hfft_11-rtp.txt
+PASSED:  read input and RTP files
+PASSED:  74 RTPs transferred
+run  0 (warm-up)  AIE pipeline latency   1316.28 us   Wall clock   1596.85 us
+run  1            AIE pipeline latency    328.31 us   Wall clock    788.07 us
+run  2            AIE pipeline latency    343.29 us   Wall clock    775.67 us
+run  3            AIE pipeline latency    319.37 us   Wall clock    743.97 us
+run  4            AIE pipeline latency    319.53 us   Wall clock    744.70 us
+run  5            AIE pipeline latency    318.93 us   Wall clock    742.88 us
+run  6            AIE pipeline latency    319.65 us   Wall clock    744.54 us
+run  7            AIE pipeline latency    318.65 us   Wall clock    743.65 us
+run  8            AIE pipeline latency    318.83 us   Wall clock    742.34 us
+run  9            AIE pipeline latency    318.55 us   Wall clock    744.13 us
+run 10            AIE pipeline latency    318.58 us   Wall clock    742.48 us
+run 11            AIE pipeline latency    318.74 us   Wall clock    743.24 us
+run 12            AIE pipeline latency    318.58 us   Wall clock    742.11 us
+run 13            AIE pipeline latency    321.31 us   Wall clock    754.52 us
+run 14            AIE pipeline latency    318.90 us   Wall clock    741.28 us
+run 15            AIE pipeline latency    318.46 us   Wall clock    740.25 us
+run 16            AIE pipeline latency    318.62 us   Wall clock    768.59 us
+run 17            AIE pipeline latency    319.14 us   Wall clock    743.55 us
+run 18            AIE pipeline latency    318.72 us   Wall clock    741.49 us
+run 19            AIE pipeline latency    318.24 us   Wall clock    741.52 us
+run 20            AIE pipeline latency    318.83 us   Wall clock    758.63 us
+SUMMARY AIE latency    n 20  mean    320.66  stdev    5.61  min    318.24  max    343.29 us
+SUMMARY wall clock     n 20  mean    749.38  stdev   12.92  min    740.25  max    788.07 us
+argmax 3

@@ -1,0 +1,10 @@
+AIE pipeline latency  1305.14 us  (1631426 cycles)
+Wall clock (end-to-end)  1605.93 us
+AIE pipeline latency  1333.75 us  (1667189 cycles)
+Wall clock (end-to-end)  1615.55 us
+AIE pipeline latency  1306.58 us  (1633227 cycles)
+Wall clock (end-to-end)  1584.52 us
+AIE pipeline latency  1336.92 us  (1671152 cycles)
+Wall clock (end-to-end)  1615.07 us
+AIE pipeline latency  1309.07 us  (1636332 cycles)
+Wall clock (end-to-end)  1624.23 us
