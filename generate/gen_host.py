@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-gen_host.py -- XRT host programs for a generated RadioML design (direct or all-FFT).
+gen_host.py -- XRT host programs for a generated RadioML design (direct, overlap-save FFT or
+full-length FFT).
 
 Run it in the design directory after `make hw`, which writes Work/ps/c_rts/aie_control_xrt.cpp:
 
@@ -82,6 +83,34 @@ for m in re.finditer(r"port<direction::in>\s*hfft_(\w+)\[(\d+)\]\s*,\s*biases_\1
     for s in range(S):
         rtps.append((f"hfft_{nm}[{s}]", f"data/{nm}_hfft_{s}-rtp.txt", None))
         rtps.append((f"biases_{nm}[{s}]", ball, (s * ops, ops)))
+
+# ---- 2c. full-FFT chain arrays (gen_fft_graph.py --variant full):
+#      port<direction::in> hcas_w1[8], biases_w1[8];
+#      hcas_<L>[c*G + g] <- data/<L>_hcas_<c>_<g>-rtp.txt (input channel c, chain g; complex values
+#      as re, im int16 pairs), and save kernel t's biases = <L>_biases-rtp.txt[t*OGS : (t+1)*OGS],
+#      as the app's own load loops do them
+for m in re.finditer(r"port<direction::in>\s*hcas_(\w+)\[(\d+)\]\s*,\s*biases_\1\[(\d+)\]", app):
+    nm, NH, NS = m.group(1), int(m.group(2)), int(m.group(3))
+    cg = []
+    for f in os.listdir("data"):
+        mm = re.fullmatch(rf"{nm}_hcas_(\d+)_(\d+)-rtp\.txt", f)
+        if mm:
+            cg.append((int(mm.group(1)), int(mm.group(2))))
+    if not cg:
+        sys.exit(f"hcas_{nm}[{NH}] declared but no data/{nm}_hcas_*_*-rtp.txt files (run make gen)")
+    IN, G = max(c for c, _ in cg) + 1, max(g for _, g in cg) + 1
+    if IN * G != NH or len(cg) != NH:
+        sys.exit(f"hcas_{nm}: {NH} ports but {len(cg)} files for {IN} input channels x {G} chains")
+    for c in range(IN):
+        for g in range(G):
+            rtps.append((f"hcas_{nm}[{c * G + g}]", f"data/{nm}_hcas_{c}_{g}-rtp.txt", None))
+    ball = f"data/{nm}_biases-rtp.txt"
+    F = count_ints(ball)
+    if F % NS:
+        sys.exit(f"{ball}: {F} biases not divisible by {NS} save kernels")
+    ogs = F // NS
+    for t in range(NS):
+        rtps.append((f"biases_{nm}[{t}]", ball, (t * ogs, ogs)))
 
 # ---- 2b. fallback: framework apps whose main() is not parseable -> RTP list from the
 #      compiled control code, files by the generator's naming convention ----

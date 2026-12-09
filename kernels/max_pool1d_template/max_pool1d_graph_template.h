@@ -26,6 +26,14 @@
 // divide NSAMP by NSPLIT, so NSPLIT must divide NSAMP (itself a power of two): at 24
 // channels, w4 needs a multiple of 3, and 512/3 would truncate.
 //
+// NSPLIT_REQ, when nonzero, sets NSPLIT instead, and must be at least the split the memory
+// budget asks for. The generators pass it when the layout contract with what follows the
+// pool needs more firings than memory does: a convolution of 128 or more samples reads its
+// input as 64-sample halves of 128-sample pool firings, and the dense head expects one firing
+// per 128-sample chunk of the last convolution, so the pool taking N samples must fire
+// N / 128 times. At 24 and 32 channels the memory budget gives exactly that and the
+// argument is left out; at 8 channels it gives fewer firings (1,024 samples: 2, not 8).
+//
 // Requires ceil_constexpr.h (constexpr ceiling-division helper).
 
 #pragma once
@@ -36,7 +44,7 @@
 
 using namespace adf;
 
-template <unsigned NSAMP, unsigned NNODES>
+template <unsigned NSAMP, unsigned NNODES, unsigned NSPLIT_REQ = 0>
 class max_pool1d_graph_template : public graph {
 public:
   kernel kk;
@@ -53,7 +61,9 @@ public:
   //   /32768       : tile capacity in bytes (AIE1)
   static constexpr double   BUFFER_SIZE_MULTIPLE = NSAMP * NNODES * 2.0 * 2.0 * 2.0 / 32768.0;
   static constexpr unsigned pow2_at_least(unsigned v) { unsigned p = 1; while (p < v) p <<= 1; return p; }
-  static constexpr unsigned NSPLIT               = pow2_at_least(ceil_constexpr(BUFFER_SIZE_MULTIPLE));
+  static constexpr unsigned NSPLIT_MEM           = pow2_at_least(ceil_constexpr(BUFFER_SIZE_MULTIPLE));
+  static constexpr unsigned NSPLIT               = NSPLIT_REQ ? NSPLIT_REQ : NSPLIT_MEM;
+  static_assert(NSPLIT >= NSPLIT_MEM,      "a requested split must keep the buffers within the memory budget");
   static_assert(NSAMP % NSPLIT == 0,       "NSPLIT must divide NSAMP");
   static_assert((NSAMP / NSPLIT) % 2 == 0, "each firing must hold whole pairs of samples");
   static_assert(((NSAMP / NSPLIT) * NNODES) % 32 == 0, "per-firing size must be a multiple of 32 (kernel vector loop)");

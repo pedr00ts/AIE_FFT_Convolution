@@ -16,7 +16,7 @@ Wiring:
     and its output is joined by concatenation kernels; a single instance is fed a buffer with
     no FIFO
   * instances divide the output channels contiguously, as gen_vectors.py cuts the weights
-  * every pool is max_pool1d_graph_template<N, channels>; a stage whose kernel size is 0 in
+  * every pool is max_pool1d_graph_template<N, channels[, firings]>; a stage whose kernel size is 0 in
     arch.json keeps only its pool
   * convolution layers split the signal so that each firing holds 128 samples
 Instance counts may be any divisor of the channel count. The outputs are joined by:
@@ -77,18 +77,28 @@ L = lambda s: 1024 >> s                      # signal length entering stage s
 NSPLIT = lambda s: max(1, L(s) // 128)       # conv firings per inference: 128 samples each
 
 def pool_nsplit(N, C):
-    """exactly what max_pool1d_graph_template computes (power-of-two version)"""
-
+    """Firings per inference of the pool taking N samples of C channels: what the memory
+    budget of max_pool1d_graph_template asks for, raised to the layout contract's N / 128
+    (one firing per 128-sample chunk) when that is more, as it is below 24 channels."""
     c = max(1, math.ceil(N * C * 8 / 32768)); p = 1
     while p < c: p <<= 1
-    return p
+    return max(p, N // 128)
+
+def pool_decl(N, C, name):
+    """the pool's declaration; the requested split is written only where it differs from the
+    memory budget's, so the 24-channel designs keep their exact graphs"""
+    c = max(1, math.ceil(N * C * 8 / 32768)); mem = 1
+    while mem < c: mem <<= 1
+    ns = pool_nsplit(N, C)
+    return f"max_pool1d_graph_template<{N}, {C}" + (f", {ns}" if ns != mem else "") + f"> {name};"
 
 # LAYOUT CONTRACT between a pool and the conv after it. conv1d_template, for layers of 128+
 # samples, reads each firing's input as TWO consecutive pool outputs of NSAMP_S/2 = 64
 # samples per channel ([C][64] then [C][64] -- its s0/s1 sources). So the pool feeding such a
 # layer must fire exactly NSAMP/128 times per inference. The pool picks its split from its
-# memory budget, not from this contract; at 32 and 24 channels the two agree, at 16 they do
-# not (w2 would emit [C][128] per firing and w3 would silently read scrambled channels).
+# memory budget; at 32 and 24 channels that agrees with this contract, below 24 it gives fewer
+# firings (w2 would emit [C][128] per firing and w3 would silently read scrambled channels), so
+# pool_nsplit() raises the split to the contract's and the pool takes it as a template argument.
 for s in range(1, 7):
     if KS[s] and L(s) >= 128:
         ps = pool_nsplit(L(s - 1), F)                 # pool at the end of stage s-1
@@ -251,7 +261,7 @@ for s in range(7):
         prev = tree(nm, n, per, ns)
     # pooling (always)
     pl = f"w{2*s+2}"
-    inst.append(f"  max_pool1d_graph_template<{L(s)}, {F}> layer_{pl}_0;")
+    inst.append("  " + pool_decl(L(s), F, f"layer_{pl}_0"))
     body.append(f"    connect<> net_{pl}_in ({prev}, layer_{pl}_0.data_i);"
                 + ("   // pool-only stage: no convolution before it" if not K else ""))
     prev = f"layer_{pl}_0.data_o"

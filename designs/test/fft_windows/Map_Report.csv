@@ -1,0 +1,65 @@
+
+
+BUFFER,FROM_INSTANCE.PORT,TO_INSTANCE.PORT,SIZE,MEMORY_GROUP,BANK,OFFSET,DMA_NEEDED
+buf53,i_i1024x4s10.po0,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].pi0,16384,"(24, 2)",0,0,-
+buf14,i_i1024x4s10.po0,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].pi0,16384,"(24, 2)",2,0,-
+buf30,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].fft_lut_tw512_cint16_half,-,1024,"(24, 0)",2,0,-
+buf55,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].po0,o_i1024x4s10.pi0,16384,"(24, 1)",2,0,-
+buf33,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].fft_1024_tmp2,-,8192,"(25, 1)",0,0,-
+sysmem38,-,-,2343,"(24, 0)",1,2912,-
+buf43,i_i256x8.po0,g.f_i256x8.FFTwinproc.m_fftKernels[0].pi0,8192,"(22, 1)",2,0,-
+buf2,g.f_i1024x4.FFTwinproc.m_fftKernels[0].po0,o_i1024x4.pi0,16384,"(27, 0)",2,0,-
+buf31,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].fft_lut_tw256_cint16,-,1024,"(24, 0)",0,0,-
+buf16,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].po0,o_i1024x4s10.pi0,16384,"(24, 1)",0,0,-
+sysmem34,-,-,2343,"(27, 1)",1,5824,-
+buf41,g.f_i1024x4.FFTwinproc.m_fftKernels[0].po0,o_i1024x4.pi0,16384,"(27, 0)",0,0,-
+buf26,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].fft_lut_tw512_cint16_half,-,1024,"(27, 1)",1,1024,-
+buf47,g.f_i256x16.FFTwinproc.m_fftKernels[0].po0,o_i256x16.pi0,16384,"(23, 1)",2,0,-
+buf18,g.f_i1024x4.FFTwinproc.m_fftKernels[0].fft_lut_tw512_cint16_half,-,1024,"(27, 1)",3,0,-
+sysmem36,-,-,2087,"(22, 0)",2,2048,-
+buf29,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].fft_1024_tmp2,-,8192,"(26, 2)",2,0,-
+buf25,g.f_i256x16.FFTwinproc.m_fftKernels[0].fft_256_tmp2,-,2048,"(22, 0)",0,0,-
+buf8,g.f_i256x16.FFTwinproc.m_fftKernels[0].po0,o_i256x16.pi0,16384,"(23, 1)",0,0,-
+buf20,g.f_i1024x4.FFTwinproc.m_fftKernels[0].fft_1024_tmp1,-,8192,"(27, 1)",2,0,-
+buf6,i_i256x16.po0,g.f_i256x16.FFTwinproc.m_fftKernels[0].pi0,16384,"(23, 0)",2,0,-
+buf10,i_i1024x4b.po0,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].pi0,16384,"(27, 3)",0,0,-
+buf21,g.f_i1024x4.FFTwinproc.m_fftKernels[0].fft_1024_tmp2,-,8192,"(27, 1)",0,0,-
+buf28,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].fft_1024_tmp1,-,8192,"(26, 2)",1,0,-
+buf49,i_i1024x4b.po0,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].pi0,16384,"(27, 3)",2,0,-
+buf24,g.f_i256x16.FFTwinproc.m_fftKernels[0].fft_256_tmp1,-,2048,"(22, 0)",2,0,-
+sysmem37,-,-,2343,"(26, 2)",0,0,-
+buf44,g.f_i256x8.FFTwinproc.m_fftKernels[0].po0,o_i256x8.pi0,8192,"(22, 0)",3,0,-
+buf32,g.f_i1024x4s10.FFTwinproc.m_fftKernels[0].fft_1024_tmp1,-,8192,"(24, 0)",3,0,-
+buf27,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].fft_lut_tw256_cint16,-,1024,"(26, 2)",3,0,-
+buf22,g.f_i256x8.FFTwinproc.m_fftKernels[0].fft_256_tmp1,-,2048,"(22, 1)",0,0,-
+buf51,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].po0,o_i1024x4b.pi0,16384,"(27, 2)",2,0,-
+buf0,i_i1024x4.po0,g.f_i1024x4.FFTwinproc.m_fftKernels[0].pi0,16384,"(26, 0)",0,0,-
+buf23,g.f_i256x8.FFTwinproc.m_fftKernels[0].fft_256_tmp2,-,2048,"(22, 1)",1,0,-
+buf12,g.f_i1024x4b.FFTwinproc.m_fftKernels[0].po0,o_i1024x4b.pi0,16384,"(27, 2)",0,0,-
+buf39,i_i1024x4.po0,g.f_i1024x4.FFTwinproc.m_fftKernels[0].pi0,16384,"(26, 0)",2,0,-
+buf19,g.f_i1024x4.FFTwinproc.m_fftKernels[0].fft_lut_tw256_cint16,-,1024,"(27, 1)",1,0,-
+buf45,i_i256x16.po0,g.f_i256x16.FFTwinproc.m_fftKernels[0].pi0,16384,"(23, 0)",0,0,-
+sysmem35,-,-,2087,"(22, 1)",1,2048,-
+buf5,g.f_i256x8.FFTwinproc.m_fftKernels[0].po0,o_i256x8.pi0,8192,"(22, 0)",1,0,-
+buf4,i_i256x8.po0,g.f_i256x8.FFTwinproc.m_fftKernels[0].pi0,8192,"(22, 1)",3,0,-
+
+
+PLIO,IN/OUT,TILE_COLUMN,CHANNEL
+i_i1024x4s10,in,24,0
+o_i1024x4s10,out,24,0
+o_i256x8,out,22,0
+o_i256x16,out,23,0
+i_i1024x4b,in,27,4
+i_i256x16,in,23,0
+i_i1024x4,in,27,1
+o_i1024x4b,out,27,5
+i_i256x8,in,22,0
+o_i1024x4,out,27,4
+
+
+CLUSTER,KERNELS,TILE
+PT4,"g.f_i1024x4s10.FFTwinproc.m_fftKernels[0],","(24, 1)"
+PT1,"g.f_i256x8.FFTwinproc.m_fftKernels[0],","(22, 0)"
+PT2,"g.f_i256x16.FFTwinproc.m_fftKernels[0],","(23, 0)"
+PT0,"g.f_i1024x4.FFTwinproc.m_fftKernels[0],","(27, 0)"
+PT3,"g.f_i1024x4b.FFTwinproc.m_fftKernels[0],","(27, 2)"

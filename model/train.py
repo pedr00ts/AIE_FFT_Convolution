@@ -18,6 +18,16 @@ The networks of Chapter 4:
     python3 model/train.py --tag C3-24-K15 --filters 24 --kernels 15,15,11,0,0,0,0
     python3 model/train.py --tag C3-24-K31 --filters 24 --kernels 31,31,31,0,0,0,0
 
+The 8-filter networks, narrow enough for every layer to take a single transform:
+
+    python3 model/train.py --tag C3-8      --filters 8 --kernels 7,7,7,0,0,0,0
+    python3 model/train.py --tag C3-8-K15  --filters 8 --kernels 15,15,11,0,0,0,0
+    python3 model/train.py --tag C3-8-K31  --filters 8 --kernels 31,31,31,0,0,0,0
+    python3 model/train.py --tag C2-8      --filters 8 --kernels 7,7,0,0,0,0,0
+    python3 model/train.py --tag C2-8-K15  --filters 8 --kernels 15,15,0,0,0,0,0
+    python3 model/train.py --tag C2-8-K31  --filters 8 --kernels 31,31,0,0,0,0,0
+    python3 model/train.py --tag C4-8      --filters 8 --kernels 7,7,7,7,0,0,0
+
 networks/<name>/ in this repository holds arch.json, models/best_model.keras and the
 weights/*_f32.npy of each run, the files the rest of the flow reads.
 

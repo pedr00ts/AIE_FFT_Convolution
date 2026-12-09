@@ -1,0 +1,14 @@
+{
+    "plio_throughput": {
+        "port0": {
+            "port name": "plio_in_data_iq",
+            "Type": "IN",
+            "Throughput": "388.500095 MBps"
+        },
+        "port1": {
+            "port name": "plio_out_data_o",
+            "Type": "OUT",
+            "Throughput": "3.950764 MBps"
+        }
+    }
+}

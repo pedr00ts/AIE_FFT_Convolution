@@ -1,0 +1,6 @@
+{
+  "sc_iq": 0.000470545969531247,
+  "subset": "$RADIOML_DATA/calib.hdf5",
+  "n_frames": 624,
+  "run": "networks/C2-8-K15"
+}

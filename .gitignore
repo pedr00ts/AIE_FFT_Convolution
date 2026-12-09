@@ -21,3 +21,47 @@ full/
 data_iq_board.txt
 system/build/
 *.out
+# run_queue.sh markers
+.queue_done
+queue_*.out
+# traces and board build outputs
+*.vcd
+*.xclbin
+*.xsa
+*.img
+*.o
+_x/
+package/
+# traces and board build outputs
+*.vcd
+*.xclbin
+*.xsa
+*.img
+*.o
+_x/
+package/
+# simulation traces
+*.vcd
+# training outputs: networks/ keeps arch.json, the model and the weights
+runs/
+networks/*/split.npz
+networks/*/snr_accuracy_float.npz
+# board build outputs
+.board_stamp
+designs/**/host/*.exe
+# design data: make gen regenerates everything but these
+designs/*/*/data/*
+!designs/*/*/data/calib.json
+!designs/*/*/data/data_o.txt
+!designs/*/*/data/instances.json
+!designs/*/*/data/pred_*.txt
+# networks keep arch.json, the best model and the weights
+networks/*/plots/
+networks/*/models/*
+!networks/*/models/best_model.keras
+# model results: the quant_* tables
+results/model/*
+!results/model/*.json
+!results/model/*.txt
+# trace_latency.sh outputs
+designs/*/*/trace_lat_*

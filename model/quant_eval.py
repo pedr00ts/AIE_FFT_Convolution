@@ -20,11 +20,20 @@ For one trained network (networks/<name>/, or runs/<tag>/ from train.py) it:
      between them is caused by how the convolutions are computed and nothing else.
   4. reports accuracy per SNR, and McNemar's test on direct vs fft, frame by frame.
 
+--nfft chooses the transform of each layer: 'auto' the overlap-save block size with the
+least work, a number for every layer, or 'full' a single block covering the whole input of
+each layer (the smallest power of two >= T + K - 1), i.e. full convolution with no block
+algorithm. --arith dsplib replaces the exact transforms, rounded once, with the stage-by-stage
+fixed-point arithmetic of the DSP Library FFT (model/fft_fixed.py), whose rounding error grows
+with the transform length; 'ideal' (default) keeps the exact transforms.
+
 The direct path uses exact convolution, which the exact-edge kernels of the direct designs
 also compute when a layer is split over several firings.
 """
 import argparse, json, math, os
 import numpy as np, h5py
+
+import fft_fixed as FX
 
 I16MIN, I16MAX = -32768, 32767
 SELU_A, SELU_S = 1.6732632423543772, 1.0507009873554805
@@ -101,10 +110,13 @@ def _satcount(z, lim=I16MAX):
     return int(np.sum((np.abs(z.real) > lim) | (np.abs(z.imag) > lim)))
 
 def fft_conv(x, sh, K, stats=None):
-    """If sh carries a DC offset, the input is shifted by it and the exact correction
-    (offset * sum of weights, at the output scale) is added back afterwards."""
     """Fixed-point overlap-save convolution; returns acc already at the output scale.
-    If `stats` is a dict, counts of values saturated at each stage are added to it."""
+    If `stats` is a dict, counts of values saturated at each stage are added to it.
+    If sh carries a DC offset, the input is shifted by it and the exact correction
+    (offset * sum of weights, at the output scale) is added back afterwards.
+    sh["arith"] == "dsplib" computes the transforms as the DSP Library does."""
+    if sh.get("arith", "ideal") == "dsplib":
+        return fft_conv_dsplib(x, sh, K, stats)
     N, T, _ = x.shape
     fr, L, NB = fft_frames(x, K, sh["NFFT"], sh.get("dc"))
     X = np.fft.fft(fr, axis=3) / 2 ** sh["SF"]
@@ -125,6 +137,39 @@ def fft_conv(x, sh, K, stats=None):
         stats["y_sat"] = stats.get("y_sat", 0) + int(np.sum(np.abs(yr) > I16MAX)); stats["y_n"] = stats.get("y_n", 0) + yr.size
     y = sat(yr)
     y = y[..., K - 1:K - 1 + L]                                          # save L per block
+    y = y.transpose(0, 1, 3, 2).reshape(N, NB * L, -1)[:, :T].astype(np.int64)
+    return y + sh["dc_corr"] if "dc_corr" in sh else y
+
+def fft_conv_dsplib(x, sh, K, stats=None):
+    """fft_conv in exact integer arithmetic: the forward and inverse transforms of the DSP
+    Library (fft_fixed.DSPLIB, the shift of each inside its last stage), and the pointwise
+    complex MAC of the kernels, rounded half away from zero by SM and saturated."""
+    N, T, _ = x.shape; NFFT = sh["NFFT"]
+    LIM = sh.get("LIM", I16MAX)
+    fr, L, NB = fft_frames(x, K, NFFT, sh.get("dc"))
+    fr = np.asarray(fr, dtype=np.int64)
+    Xr, Xi = FX.fft_fixed(fr, np.zeros_like(fr), False, sh["SF"], lim=LIM, **FX.DSPLIB)
+    if stats is not None:      # the transform saturates internally: count values at the limit
+        stats["X_sat"] = stats.get("X_sat", 0) + int(np.sum((np.abs(Xr) >= LIM) | (np.abs(Xi) >= LIM)))
+        stats["X_n"] = stats.get("X_n", 0) + Xr.size
+    Hq = sh["Hq"]
+    Hr = np.clip(Hq.real, I16MIN, I16MAX).astype(np.int64).transpose(2, 1, 0)    # (NFFT, Ci, Co)
+    Hi = np.clip(Hq.imag, I16MIN, I16MAX).astype(np.int64).transpose(2, 1, 0)
+    Xr = Xr.transpose(3, 0, 1, 2).reshape(NFFT, N * NB, -1)
+    Xi = Xi.transpose(3, 0, 1, 2).reshape(NFFT, N * NB, -1)
+    Yr = FX.srs(np.matmul(Xr, Hr) - np.matmul(Xi, Hi), sh["SM"], "sym")
+    Yi = FX.srs(np.matmul(Xr, Hi) + np.matmul(Xi, Hr), sh["SM"], "sym")
+    if stats is not None:
+        stats["Y_sat"] = stats.get("Y_sat", 0) + int(np.sum((np.abs(Yr) > LIM) | (np.abs(Yi) > LIM)))
+        stats["Y_n"] = stats.get("Y_n", 0) + Yr.size
+    Yr, Yi = np.clip(Yr, -LIM - 1, LIM), np.clip(Yi, -LIM - 1, LIM)
+    Yr = Yr.reshape(NFFT, N, NB, -1).transpose(1, 2, 3, 0)                       # (N,NB,Co,NFFT)
+    Yi = Yi.reshape(NFFT, N, NB, -1).transpose(1, 2, 3, 0)
+    yr, _ = FX.fft_fixed(Yr, Yi, True, sh["SI"], lim=I16MAX, **FX.DSPLIB)
+    if stats is not None:
+        stats["y_sat"] = stats.get("y_sat", 0) + int(np.sum(np.abs(yr) >= I16MAX))
+        stats["y_n"] = stats.get("y_n", 0) + yr.size
+    y = yr[..., K - 1:K - 1 + L]                                                 # save L per block
     y = y.transpose(0, 1, 3, 2).reshape(N, NB * L, -1)[:, :T].astype(np.int64)
     return y + sh["dc_corr"] if "dc_corr" in sh else y
 
@@ -176,6 +221,9 @@ def calibrate(stages, dense, Xc, nfft_policy, headroom, nfft_layer=None, wide=()
         T = cur.shape[1]; K = st["K"]
         if st["name"] in nfft_layer:
             cands = [nfft_layer[st["name"]]]
+        elif nfft_policy == "full":
+            # one block per channel: the whole input and the K - 1 samples of the filter
+            cands = [1 << math.ceil(math.log2(T + K - 1))]
         elif nfft_policy == "auto":
             cands = sorted((nf for nf in (16, 32, 64, 128, 256) if nf >= 2 * K),
                            key=lambda nf: (-(-T // (nf - K + 1)) * nf, nf))
@@ -256,14 +304,20 @@ if __name__ == "__main__":
     D = os.environ.get("RADIOML_DATA", ".")
     ap.add_argument("--calib", default=os.path.join(D, "calib.hdf5"))
     ap.add_argument("--eval", default=os.path.join(D, "eval.hdf5"))
-    ap.add_argument("--nfft", default="auto", help="'auto' (per layer) or a fixed size")
+    ap.add_argument("--nfft", default="auto",
+                    help="'auto' (overlap-save, per layer), 'full' (one block covering each "
+                         "layer's input) or a fixed size")
+    ap.add_argument("--arith", choices=("ideal", "dsplib"), default="ideal",
+                    help="transforms exact and rounded once (ideal), or with the stage-by-stage "
+                         "fixed-point arithmetic of the DSP Library (dsplib)")
     ap.add_argument("--headroom", type=int, default=0, help="extra bits on SM")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--out", default=None)
     ap.add_argument("--nfft-layer", action="append", default=[], metavar="LAYER=NFFT",
                     help="force one layer's block size, e.g. --nfft-layer w7=64 (repeatable)")
     ap.add_argument("--cint32-layer", action="append", default=[], metavar="LAYER",
-                    help="model that layer's FFT chain in cint32 instead of cint16 (repeatable)")
+                    help="model that layer's FFT chain in cint32 instead of cint16 (repeatable; "
+                         "'all' for every convolution)")
     ap.add_argument("--dc-remove", action="store_true",
                     help="subtract each FFT layer's per-channel input mean before the transform "
                          "(padding becomes -mean) and fold the exact correction into the bias")
@@ -292,8 +346,13 @@ if __name__ == "__main__":
         raise SystemExit("weight extraction or layout mismatch -- stopping before scoring")
 
     nfl = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.nfft_layer}
-    sc_in, plan, dplan = calibrate(stages, dense, Xc, a.nfft, a.headroom, nfl, set(a.cint32_layer), a.dc_remove)
-    print(f"\ncalibrated on {len(Xc)} frames; per-layer plan:")
+    conv_names = [st["name"] for st in stages if st["K"]]
+    wide = set(conv_names) if "all" in a.cint32_layer else set(a.cint32_layer)
+    sc_in, plan, dplan = calibrate(stages, dense, Xc, a.nfft, a.headroom, nfl, wide, a.dc_remove)
+    for p in plan:
+        if p["kind"] == "conv":
+            p["fft"]["arith"] = a.arith
+    print(f"\ncalibrated on {len(Xc)} frames; per-layer plan (transforms: {a.arith}):")
     for p in plan:
         if p["kind"] == "conv":
             f_ = p["fft"]
@@ -356,7 +415,8 @@ if __name__ == "__main__":
         preds[mode] = np.concatenate(p_)
 
     snrs = np.unique(ze)
-    res = {"run": a.run, "arch": arch, "snr": snrs.tolist(), "frames": int(len(ye)), "modes": {}}
+    res = {"run": a.run, "arch": arch, "snr": snrs.tolist(), "frames": int(len(ye)), "modes": {},
+           "nfft": a.nfft, "arith": a.arith, "cint32": sorted(wide)}
     print(f"\n{'mode':<10s} {'overall':>8s} {'SNR>=0':>8s}  (fft:<layer> = FFT in that layer only; "
           f"noise:<layer> = direct + matched random noise there)")
     for m, p in preds.items():
@@ -376,7 +436,7 @@ if __name__ == "__main__":
     print(f"\ndirect vs fft: only direct right {b}, only fft right {c}, McNemar p = "
           f"{res['mcnemar']['p']:.3g}; predictions agree on {100*res['mcnemar']['agreement']:.2f}%")
     res["plan"] = [{k: v for k, v in p.items() if k in ("name", "K", "T", "ACT")} |
-                   ({k: p["fft"][k] for k in ("NFFT", "NB", "HS", "SF", "SM", "SI")} if p["kind"] == "conv" else {})
+                   ({k: p["fft"][k] for k in ("NFFT", "NB", "HS", "SF", "SM", "SI", "bits")} if p["kind"] == "conv" else {})
                    for p in plan if p["kind"] == "conv"]
     json.dump(res, open(out + ".json", "w"), indent=2)
     np.savez(out + "_preds.npz", **preds, true=ye, snr=ze)

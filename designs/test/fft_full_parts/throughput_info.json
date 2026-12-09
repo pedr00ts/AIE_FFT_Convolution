@@ -1,0 +1,79 @@
+{
+    "plio_throughput": {
+        "port0": {
+            "port name": "x0",
+            "Type": "IN",
+            "Throughput": "4491.228070 MBps"
+        },
+        "port1": {
+            "port name": "x1",
+            "Type": "IN",
+            "Throughput": "4295.302013 MBps"
+        },
+        "port2": {
+            "port name": "x2",
+            "Type": "IN",
+            "Throughput": "3914.373089 MBps"
+        },
+        "port3": {
+            "port name": "xf",
+            "Type": "IN",
+            "Throughput": "3851.252880 MBps"
+        },
+        "port4": {
+            "port name": "fin",
+            "Type": "IN",
+            "Throughput": "691.518098 MBps"
+        },
+        "port5": {
+            "port name": "vin",
+            "Type": "IN",
+            "Throughput": "2880.855254 MBps"
+        },
+        "port6": {
+            "port name": "ya",
+            "Type": "OUT",
+            "Throughput": "4794.007491 MBps"
+        },
+        "port7": {
+            "port name": "yb",
+            "Type": "OUT",
+            "Throughput": "4794.007491 MBps"
+        },
+        "port8": {
+            "port name": "ys",
+            "Type": "OUT",
+            "Throughput": "4794.007491 MBps"
+        },
+        "port9": {
+            "port name": "yt",
+            "Type": "OUT",
+            "Throughput": "4794.007491 MBps"
+        },
+        "port10": {
+            "port name": "y2a",
+            "Type": "OUT",
+            "Throughput": "3033.175355 MBps"
+        },
+        "port11": {
+            "port name": "y2b",
+            "Type": "OUT",
+            "Throughput": "3033.175355 MBps"
+        },
+        "port12": {
+            "port name": "yc",
+            "Type": "OUT",
+            "Throughput": "3446.795978 MBps"
+        },
+        "port13": {
+            "port name": "yf",
+            "Type": "OUT",
+            "Throughput": "1335.768328 MBps"
+        },
+        "port14": {
+            "port name": "yv",
+            "Type": "OUT",
+            "Throughput": "639.200999 MBps"
+        }
+    }
+}

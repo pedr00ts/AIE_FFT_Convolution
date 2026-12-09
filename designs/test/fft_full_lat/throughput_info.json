@@ -1,0 +1,74 @@
+{
+    "plio_throughput": {
+        "port0": {
+            "port name": "x0",
+            "Type": "IN",
+            "Throughput": "2889.390519 MBps"
+        },
+        "port1": {
+            "port name": "x1",
+            "Type": "IN",
+            "Throughput": "2857.142857 MBps"
+        },
+        "port2": {
+            "port name": "x2",
+            "Type": "IN",
+            "Throughput": "2752.688172 MBps"
+        },
+        "port3": {
+            "port name": "fin",
+            "Type": "IN",
+            "Throughput": "1207.689586 MBps"
+        },
+        "port4": {
+            "port name": "xi",
+            "Type": "IN",
+            "Throughput": "3666.308629 MBps"
+        },
+        "port5": {
+            "port name": "y4a",
+            "Type": "OUT",
+            "Throughput": "1966.205837 MBps"
+        },
+        "port6": {
+            "port name": "y4b",
+            "Type": "OUT",
+            "Throughput": "1966.205837 MBps"
+        },
+        "port7": {
+            "port name": "y4c",
+            "Type": "OUT",
+            "Throughput": "1966.205837 MBps"
+        },
+        "port8": {
+            "port name": "y4d",
+            "Type": "OUT",
+            "Throughput": "1963.190184 MBps"
+        },
+        "port9": {
+            "port name": "yv0",
+            "Type": "OUT",
+            "Throughput": "2274.923632 MBps"
+        },
+        "port10": {
+            "port name": "yv1",
+            "Type": "OUT",
+            "Throughput": "2274.923632 MBps"
+        },
+        "port11": {
+            "port name": "yv31",
+            "Type": "OUT",
+            "Throughput": "2274.797290 MBps"
+        },
+        "port12": {
+            "port name": "ys1",
+            "Type": "OUT",
+            "Throughput": "1673.612814 MBps"
+        },
+        "port13": {
+            "port name": "yi",
+            "Type": "OUT",
+            "Throughput": "3209.528287 MBps"
+        }
+    }
+}

@@ -1,0 +1,2072 @@
+{
+  "NodeConstraints": {
+    "aie_dut.dut.layer_w1_0.kk": {
+      "tile": {
+        "column": 25,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 25,
+        "row": 0,
+        "bankId": 1,
+        "offset": 1792
+      }
+    },
+    "aie_dut.dut.layer_w1_1.kk": {
+      "tile": {
+        "column": 26,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 25,
+        "row": 0,
+        "bankId": 0,
+        "offset": 4160
+      }
+    },
+    "aie_dut.dut.layer_w3_6.kk": {
+      "tile": {
+        "column": 20,
+        "row": 5,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 20,
+        "row": 6,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_7.kk": {
+      "tile": {
+        "column": 21,
+        "row": 4,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 21,
+        "row": 4,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk": {
+      "tile": {
+        "column": 21,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 21,
+        "row": 1,
+        "bankId": 1,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk": {
+      "tile": {
+        "column": 20,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 21,
+        "row": 3,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.cat_w3.kk": {
+      "tile": {
+        "column": 21,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 21,
+        "row": 2,
+        "bankId": 1,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w4_0.kk": {
+      "tile": {
+        "column": 22,
+        "row": 4,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 22,
+        "row": 5,
+        "bankId": 1,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w5_0.kk": {
+      "tile": {
+        "column": 30,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 2,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w5_1.kk": {
+      "tile": {
+        "column": 30,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 2,
+        "bankId": 0,
+        "offset": 1024
+      }
+    },
+    "aie_dut.dut.layer_w5_2.kk": {
+      "tile": {
+        "column": 30,
+        "row": 4,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 4,
+        "bankId": 1,
+        "offset": 1280
+      }
+    },
+    "aie_dut.dut.layer_w5_3.kk": {
+      "tile": {
+        "column": 30,
+        "row": 6,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 7,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.cat_w1.kk": {
+      "tile": {
+        "column": 26,
+        "row": 2,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 26,
+        "row": 2,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.cat_w5.kk": {
+      "tile": {
+        "column": 30,
+        "row": 5,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 5,
+        "bankId": 2,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w6_0.kk": {
+      "tile": {
+        "column": 30,
+        "row": 7,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 30,
+        "row": 7,
+        "bankId": 0,
+        "offset": 7008
+      }
+    },
+    "aie_dut.dut.layer_w8_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 7,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 29,
+        "row": 7,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w10_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 6,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 28,
+        "row": 7,
+        "bankId": 1,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w12_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 5,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 28,
+        "row": 4,
+        "bankId": 3,
+        "offset": 128
+      }
+    },
+    "aie_dut.dut.layer_w14_0.kk": {
+      "tile": {
+        "column": 29,
+        "row": 4,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 28,
+        "row": 4,
+        "bankId": 2,
+        "offset": 256
+      }
+    },
+    "aie_dut.dut.layer_w16_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 28,
+        "row": 2,
+        "bankId": 3,
+        "offset": 128
+      }
+    },
+    "aie_dut.dut.layer_w17_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 28,
+        "row": 2,
+        "bankId": 1,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w18_0.kk": {
+      "tile": {
+        "column": 28,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 27,
+        "row": 0,
+        "bankId": 3,
+        "offset": 64
+      }
+    },
+    "aie_dut.dut.fr_w1.kk": {
+      "tile": {
+        "column": 25,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 25,
+        "row": 0,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w2_0.kk": {
+      "tile": {
+        "column": 25,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 25,
+        "row": 4,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.fr_w3.kk": {
+      "tile": {
+        "column": 26,
+        "row": 5,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 26,
+        "row": 4,
+        "bankId": 0,
+        "offset": 5920
+      }
+    },
+    "aie_dut.dut.fr_w5.kk": {
+      "tile": {
+        "column": 19,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 19,
+        "row": 1,
+        "bankId": 0,
+        "offset": 5920
+      }
+    },
+    "plio_in_data_iq": {
+      "shim": {
+        "column": 25,
+        "channel": 0
+      }
+    },
+    "plio_out_data_o": {
+      "shim": {
+        "column": 28,
+        "channel": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_0.kk": {
+      "tile": {
+        "column": 20,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 20,
+        "row": 1,
+        "bankId": 1,
+        "offset": 32
+      }
+    },
+    "aie_dut.dut.layer_w3_1.kk": {
+      "tile": {
+        "column": 21,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 20,
+        "row": 0,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_2.kk": {
+      "tile": {
+        "column": 22,
+        "row": 1,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 22,
+        "row": 2,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_3.kk": {
+      "tile": {
+        "column": 22,
+        "row": 0,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 21,
+        "row": 0,
+        "bankId": 3,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_4.kk": {
+      "tile": {
+        "column": 19,
+        "row": 3,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 19,
+        "row": 2,
+        "bankId": 0,
+        "offset": 0
+      }
+    },
+    "aie_dut.dut.layer_w3_5.kk": {
+      "tile": {
+        "column": 20,
+        "row": 4,
+        "tile_type": "core"
+      },
+      "reserved_memory": {
+        "column": 20,
+        "row": 3,
+        "bankId": 0,
+        "offset": 1856
+      }
+    }
+  },
+  "PortConstraints": {
+    "aie_dut.dut.fr_w3._dma[0].in[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_0._dma[0].out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 2,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 2,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_1._dma[0].out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 0,
+          "bankId": 0,
+          "offset": 5888
+        }, {
+          "column": 21,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_2._dma[0].out[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 0,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_3._dma[0].out[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 4512
+        }]
+    },
+    "aie_dut.dut.layer_w3_4._dma[0].out[0]": {
+      "buffers": [{
+          "column": 19,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 19,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_5._dma[0].out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 5,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 5,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_6._dma[0].out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 6,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 6,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_7._dma[0].out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.fr_w5._dma[0].in[0]": {
+      "buffers": [{
+          "column": 19,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 19,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_0._dma[0].out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_1._dma[0].out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 2,
+          "offset": 32
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 5312
+        }]
+    },
+    "aie_dut.dut.layer_w5_2._dma[0].out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 3,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 3,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_3._dma[0].out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 4704
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w6_0._dma[0].in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 1056
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 1,
+          "offset": 1184
+        }]
+    },
+    "aie_dut.dut.layer_w8_0._dma[0].out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 6,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 6,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w1_0.kk.in[0]": {
+      "buffers": [{
+          "column": 25,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w1_0.kk.in[1]": {
+      "buffers": [{
+          "column": 25,
+          "row": 1,
+          "bankId": 0,
+          "offset": 7648
+        }, {
+          "column": 25,
+          "row": 2,
+          "bankId": 1,
+          "offset": 672
+        }]
+    },
+    "aie_dut.dut.layer_w1_0.kk.in[2]": {
+      "buffers": [{
+          "column": 25,
+          "row": 1,
+          "bankId": 0,
+          "offset": 8160
+        }, {
+          "column": 25,
+          "row": 1,
+          "bankId": 1,
+          "offset": 1856
+        }]
+    },
+    "aie_dut.dut.layer_w1_0.kk.out[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_6.kk.in[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 6,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 6,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_6.kk.in[1]": {
+      "buffers": [{
+          "column": 20,
+          "row": 5,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_6.kk.in[2]": {
+      "buffers": [{
+          "column": 20,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 6,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_6.kk.out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 4,
+          "bankId": 0,
+          "offset": 4096
+        }, {
+          "column": 20,
+          "row": 4,
+          "bankId": 1,
+          "offset": 64
+        }]
+    },
+    "aie_dut.dut.layer_w3_7.kk.in[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_7.kk.in[1]": {
+      "buffers": [{
+          "column": 21,
+          "row": 5,
+          "bankId": 1,
+          "offset": 4544
+        }, {
+          "column": 21,
+          "row": 5,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_7.kk.in[2]": {
+      "buffers": [{
+          "column": 21,
+          "row": 5,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 5,
+          "bankId": 0,
+          "offset": 32
+        }]
+    },
+    "aie_dut.dut.layer_w3_7.kk.out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 4,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 3,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk.in[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 1,
+          "bankId": 0,
+          "offset": 7936
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk.in[1]": {
+      "buffers": [{
+          "column": 21,
+          "row": 1,
+          "bankId": 1,
+          "offset": 1664
+        }, {
+          "column": 21,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk.in[2]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 3168
+        }, {
+          "column": 22,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk.in[3]": {
+      "buffers": [{
+          "column": 21,
+          "row": 0,
+          "bankId": 1,
+          "offset": 608
+        }, {
+          "column": 21,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_0.kk.out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 2,
+          "bankId": 0,
+          "offset": 7168
+        }, {
+          "column": 21,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk.in[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 3,
+          "bankId": 2,
+          "offset": 7936
+        }, {
+          "column": 20,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk.in[1]": {
+      "buffers": [{
+          "column": 20,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 3,
+          "bankId": 3,
+          "offset": 7936
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk.in[2]": {
+      "buffers": [{
+          "column": 20,
+          "row": 4,
+          "bankId": 0,
+          "offset": 4096
+        }, {
+          "column": 20,
+          "row": 4,
+          "bankId": 1,
+          "offset": 64
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk.in[3]": {
+      "buffers": [{
+          "column": 20,
+          "row": 4,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 3,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3_L0_1.kk.out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 3,
+          "bankId": 1,
+          "offset": 96
+        }, {
+          "column": 21,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3.kk.in[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 2,
+          "bankId": 0,
+          "offset": 7168
+        }, {
+          "column": 21,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3.kk.in[1]": {
+      "buffers": [{
+          "column": 21,
+          "row": 3,
+          "bankId": 1,
+          "offset": 96
+        }, {
+          "column": 21,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w3.kk.out[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 3,
+          "bankId": 0,
+          "offset": 2048
+        }]
+    },
+    "aie_dut.dut.layer_w4_0.kk.in[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 3,
+          "bankId": 0,
+          "offset": 2048
+        }]
+    },
+    "aie_dut.dut.layer_w4_0.kk.out[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 5,
+          "bankId": 0,
+          "offset": 7168
+        }, {
+          "column": 22,
+          "row": 5,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_0.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_0.kk.in[1]": {
+      "buffers": [{
+          "column": 30,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_0.kk.in[2]": {
+      "buffers": [{
+          "column": 30,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 2,
+          "bankId": 1,
+          "offset": 7712
+        }]
+    },
+    "aie_dut.dut.layer_w5_0.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 1,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_1.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 2,
+          "offset": 32
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 5312
+        }]
+    },
+    "aie_dut.dut.layer_w5_1.kk.in[1]": {
+      "buffers": [{
+          "column": 30,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_1.kk.in[2]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 8160
+        }]
+    },
+    "aie_dut.dut.layer_w5_1.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 0,
+          "offset": 5376
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_2.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 3,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 3,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_2.kk.in[1]": {
+      "buffers": [{
+          "column": 30,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 8128
+        }]
+    },
+    "aie_dut.dut.layer_w5_2.kk.in[2]": {
+      "buffers": [{
+          "column": 30,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 5,
+          "bankId": 0,
+          "offset": 4096
+        }]
+    },
+    "aie_dut.dut.layer_w5_2.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 7616
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 2,
+          "offset": 7680
+        }]
+    },
+    "aie_dut.dut.layer_w5_3.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 4704
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w5_3.kk.in[1]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 64
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 32
+        }]
+    },
+    "aie_dut.dut.layer_w5_3.kk.in[2]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 4672
+        }]
+    },
+    "aie_dut.dut.layer_w5_3.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 5,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w1_1.kk.in[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w1_1.kk.in[1]": {
+      "buffers": [{
+          "column": 25,
+          "row": 0,
+          "bankId": 0,
+          "offset": 7104
+        }, {
+          "column": 26,
+          "row": 1,
+          "bankId": 0,
+          "offset": 2720
+        }]
+    },
+    "aie_dut.dut.layer_w1_1.kk.in[2]": {
+      "buffers": [{
+          "column": 25,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 1,
+          "bankId": 0,
+          "offset": 2752
+        }]
+    },
+    "aie_dut.dut.layer_w1_1.kk.out[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w5.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 6,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 6,
+          "bankId": 0,
+          "offset": 3840
+        }]
+    },
+    "aie_dut.dut.cat_w5.kk.in[1]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 0,
+          "offset": 5376
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w5.kk.in[2]": {
+      "buffers": [{
+          "column": 30,
+          "row": 4,
+          "bankId": 1,
+          "offset": 7616
+        }, {
+          "column": 30,
+          "row": 4,
+          "bankId": 2,
+          "offset": 7680
+        }]
+    },
+    "aie_dut.dut.cat_w5.kk.in[3]": {
+      "buffers": [{
+          "column": 30,
+          "row": 5,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w5.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 6,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 6,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w6_0.kk.in[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 6,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 30,
+          "row": 6,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w6_0.kk.out[0]": {
+      "buffers": [{
+          "column": 30,
+          "row": 7,
+          "bankId": 0,
+          "offset": 1056
+        }, {
+          "column": 30,
+          "row": 7,
+          "bankId": 1,
+          "offset": 1184
+        }]
+    },
+    "aie_dut.dut.layer_w8_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 6,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 6,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w8_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 7,
+          "bankId": 0,
+          "offset": 7168
+        }, {
+          "column": 28,
+          "row": 7,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w10_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 7,
+          "bankId": 0,
+          "offset": 7168
+        }, {
+          "column": 28,
+          "row": 7,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w10_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 5,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w12_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 5,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w12_0.kk.out[0]": {
+      "buffers": [{
+          "column": 29,
+          "row": 5,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w14_0.kk.in[0]": {
+      "buffers": [{
+          "column": 29,
+          "row": 5,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 5,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w14_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 3,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 3,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.in[1]": {
+      "buffers": [{
+          "column": 29,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 3,
+          "bankId": 0,
+          "offset": 8160
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.in[2]": {
+      "buffers": [{
+          "column": 29,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 2,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.in[3]": {
+      "buffers": [{
+          "column": 28,
+          "row": 4,
+          "bankId": 0,
+          "offset": 8064
+        }, {
+          "column": 28,
+          "row": 2,
+          "bankId": 0,
+          "offset": 96
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.in[4]": {
+      "buffers": [{
+          "column": 29,
+          "row": 3,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 2,
+          "bankId": 0,
+          "offset": 32
+        }]
+    },
+    "aie_dut.dut.layer_w16_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 2,
+          "bankId": 1,
+          "offset": 4704
+        }]
+    },
+    "aie_dut.dut.layer_w17_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 2,
+          "bankId": 1,
+          "offset": 4704
+        }]
+    },
+    "aie_dut.dut.layer_w17_0.kk.in[1]": {
+      "buffers": [{
+          "column": 28,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w17_0.kk.in[2]": {
+      "buffers": [{
+          "column": 28,
+          "row": 0,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w17_0.kk.in[3]": {
+      "buffers": [{
+          "column": 28,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 29,
+          "row": 1,
+          "bankId": 0,
+          "offset": 8160
+        }]
+    },
+    "aie_dut.dut.layer_w17_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w18_0.kk.in[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w18_0.kk.in[1]": {
+      "buffers": [{
+          "column": 27,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 1,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w18_0.kk.in[2]": {
+      "buffers": [{
+          "column": 27,
+          "row": 0,
+          "bankId": 0,
+          "offset": 96
+        }, {
+          "column": 27,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w18_0.kk.in[3]": {
+      "buffers": [{
+          "column": 27,
+          "row": 0,
+          "bankId": 1,
+          "offset": 3072
+        }, {
+          "column": 28,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w18_0.kk.out[0]": {
+      "buffers": [{
+          "column": 28,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 28,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.fr_w1.kk.in[0]": {
+      "buffers": [{
+          "column": 25,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 0,
+          "bankId": 3,
+          "offset": 1216
+        }]
+    },
+    "aie_dut.dut.cat_w1.kk.in[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w1.kk.in[1]": {
+      "buffers": [{
+          "column": 26,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.cat_w1.kk.out[0]": {
+      "buffers": [{
+          "column": 25,
+          "row": 2,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.fr_w3.kk.out[0]": {
+      "buffers": [{
+          "column": 26,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 26,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.fr_w5.kk.out[0]": {
+      "buffers": [{
+          "column": 19,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 19,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w2_0.kk.in[0]": {
+      "buffers": [{
+          "column": 25,
+          "row": 2,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w2_0.kk.out[0]": {
+      "buffers": [{
+          "column": 25,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 25,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_0.kk.in[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 2,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 2,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_0.kk.in[1]": {
+      "buffers": [{
+          "column": 20,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_0.kk.in[2]": {
+      "buffers": [{
+          "column": 20,
+          "row": 1,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_0.kk.out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 21,
+          "row": 1,
+          "bankId": 0,
+          "offset": 7936
+        }]
+    },
+    "aie_dut.dut.layer_w3_1.kk.in[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 0,
+          "bankId": 0,
+          "offset": 5888
+        }, {
+          "column": 21,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_1.kk.in[1]": {
+      "buffers": [{
+          "column": 20,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_1.kk.in[2]": {
+      "buffers": [{
+          "column": 20,
+          "row": 0,
+          "bankId": 0,
+          "offset": 2688
+        }, {
+          "column": 20,
+          "row": 0,
+          "bankId": 0,
+          "offset": 2752
+        }]
+    },
+    "aie_dut.dut.layer_w3_1.kk.out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 1,
+          "bankId": 1,
+          "offset": 1664
+        }, {
+          "column": 21,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_2.kk.in[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 0,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 0,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_2.kk.in[1]": {
+      "buffers": [{
+          "column": 22,
+          "row": 2,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 2,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_2.kk.in[2]": {
+      "buffers": [{
+          "column": 22,
+          "row": 2,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 0,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_2.kk.out[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 3168
+        }, {
+          "column": 22,
+          "row": 1,
+          "bankId": 2,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_3.kk.in[0]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 3,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 4512
+        }]
+    },
+    "aie_dut.dut.layer_w3_3.kk.in[1]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 4000
+        }, {
+          "column": 22,
+          "row": 1,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_3.kk.in[2]": {
+      "buffers": [{
+          "column": 22,
+          "row": 1,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 22,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_3.kk.out[0]": {
+      "buffers": [{
+          "column": 21,
+          "row": 0,
+          "bankId": 1,
+          "offset": 608
+        }, {
+          "column": 21,
+          "row": 0,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_4.kk.in[0]": {
+      "buffers": [{
+          "column": 19,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 19,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_4.kk.in[1]": {
+      "buffers": [{
+          "column": 19,
+          "row": 4,
+          "bankId": 1,
+          "offset": 4544
+        }, {
+          "column": 19,
+          "row": 4,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_4.kk.in[2]": {
+      "buffers": [{
+          "column": 19,
+          "row": 4,
+          "bankId": 0,
+          "offset": 0
+        }, {
+          "column": 19,
+          "row": 2,
+          "bankId": 1,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_4.kk.out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 3,
+          "bankId": 2,
+          "offset": 7936
+        }, {
+          "column": 20,
+          "row": 3,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_5.kk.in[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 5,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 5,
+          "bankId": 3,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_5.kk.in[1]": {
+      "buffers": [{
+          "column": 19,
+          "row": 4,
+          "bankId": 2,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 4,
+          "bankId": 0,
+          "offset": 32
+        }]
+    },
+    "aie_dut.dut.layer_w3_5.kk.in[2]": {
+      "buffers": [{
+          "column": 20,
+          "row": 4,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 4,
+          "bankId": 0,
+          "offset": 0
+        }]
+    },
+    "aie_dut.dut.layer_w3_5.kk.out[0]": {
+      "buffers": [{
+          "column": 20,
+          "row": 3,
+          "bankId": 1,
+          "offset": 0
+        }, {
+          "column": 20,
+          "row": 3,
+          "bankId": 3,
+          "offset": 7936
+        }]
+    }
+  }
+}

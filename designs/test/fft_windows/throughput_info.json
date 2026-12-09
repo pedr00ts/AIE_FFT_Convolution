@@ -1,0 +1,54 @@
+{
+    "plio_throughput": {
+        "port0": {
+            "port name": "i_i1024x4",
+            "Type": "IN",
+            "Throughput": "5001.221001 MBps"
+        },
+        "port1": {
+            "port name": "i_i256x8",
+            "Type": "IN",
+            "Throughput": "5002.442599 MBps"
+        },
+        "port2": {
+            "port name": "i_i256x16",
+            "Type": "IN",
+            "Throughput": "5001.221001 MBps"
+        },
+        "port3": {
+            "port name": "i_i1024x4b",
+            "Type": "IN",
+            "Throughput": "5001.221001 MBps"
+        },
+        "port4": {
+            "port name": "i_i1024x4s10",
+            "Type": "IN",
+            "Throughput": "5001.221001 MBps"
+        },
+        "port5": {
+            "port name": "o_i1024x4",
+            "Type": "OUT",
+            "Throughput": "3844.565421 MBps"
+        },
+        "port6": {
+            "port name": "o_i256x8",
+            "Type": "OUT",
+            "Throughput": "3295.783714 MBps"
+        },
+        "port7": {
+            "port name": "o_i256x16",
+            "Type": "OUT",
+            "Throughput": "3063.116961 MBps"
+        },
+        "port8": {
+            "port name": "o_i1024x4b",
+            "Type": "OUT",
+            "Throughput": "3844.565421 MBps"
+        },
+        "port9": {
+            "port name": "o_i1024x4s10",
+            "Type": "OUT",
+            "Throughput": "3846.370551 MBps"
+        }
+    }
+}

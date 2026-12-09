@@ -1,0 +1,243 @@
+
+****** v++ v2024.2 (64-bit)
+  **** SW Build 5239630 on 2024-11-10-11:19:46
+  **** Start of session at: Mon Dec  7 10:01:24 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+INFO: [v++ 60-1548] Creating build summary session with primary output /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/Work.aiecompiler_summary, at Mon Dec  7 10:01:26 2026
+INFO: [v++ 82-31] Launching aiecompiler: aiecompiler --config /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/aie_x86sim.cfg
+                                           AI Engine Compiler
+                                     Version 2024.2 (linux64-bit)
+                                     SW Build 5239620 on 2024-11-08-20:02:40
+                          Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+                          Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+INFO: ML part stats configuration file found in /tools/Xilinx/Vitis/2024.2/aietools/data
+INFO: [aiecompiler 77-297] Cmd Line : /tools/Xilinx/Vitis/2024.2/aietools/bin/unwrapped/lnx64.o/aiecompiler --config /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/aie_x86sim.cfg 
+INFO: [aiecompiler 77-404] Executing Cmd: /tools/Xilinx/Vitis/2024.2/aietools/bin/../lnx64.o/tools/clang/bin/clang++ -I/tools/Xilinx/Vitis/2024.2/aietools/include -I/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/include/c++/8.3.0 -I/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/include/c++/8.3.0/x86_64-pc-linux-gnu -I/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/include  -Wno-error=reserved-user-defined-literal  -E -std=c++17 -D__ADF_FRONTEND__ -D__AIE_ARCH__=10 -I/tools/Xilinx/Vitis/2024.2/aietools/include  -I .  -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/test_app.cpp > /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.ii
+INFO: [aiecompiler 77-404] Executing Cmd: graph_preprocessor /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.ii -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.processed.ii -report-core-dump  -- -std=c++17  -ftemplate-depth=2048  -Wno-return-stack-address  -Wno-missing-declarations  -Wno-parentheses-equality  -Wno-shift-negative-value  
+INFO: [aiecompiler 77-404] Executing Cmd: /tools/Xilinx/Vitis/2024.2/aietools/bin/../lnx64.o/tools/clang/bin/clang++ --gcc-install-dir=/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/lib/gcc/x86_64-pc-linux-gnu/8.3.0 -stdlib=libstdc++  -Wno-error=reserved-user-defined-literal  -std=c++17  -I .  /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.processed.ii -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.out -L /tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o -g -O0 -Wl,--unresolved-symbols=ignore-all  -Wno-return-stack-address  -Wno-missing-declarations  -lmeir_frontend  -ladf_api_frontend 
+INFO: [aiecompiler 77-404] Executing Cmd: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.out --kernel-linting=1 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie --workdir=/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work --part=xcvc1902-vsva2197-2MP-e-S --aiearch=aie --log-level=2 --pl-axi-lite=0 --enable-multi-layer=0 --disable-dma-autostart=0 --enable-light-cdo=0 --large-program-memory=0 --swfifo-threshold=40 --enable-dma-fifo=0 --target=x86sim
+INFO: [aiecompiler 77-749] Reading logical device VC1902.json
+INFO: [aiecompiler 77-404] Executing Cmd: ${XILINX_VITIS_AIETOOLS}/lnx64.o/tools/clang/bin/clang++ -std=c++2a -stdlib=libc++ -x c++-header ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/me_native.h -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/me_native.h.pch -I /tools/Xilinx/Vitis/2024.2/aietools/data/versal_prod/lib/runtime_cxx/libs/libcxx-9.0.0/include -I /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/lib/clang/16/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/target/chessdir -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp_multifunc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/dwfc_multifunc/include -Wno-return-stack-address -Wno-missing-declarations -Wno-parentheses-equality -Wno-shift-negative-value -Wno-bitwise-op-parentheses -Wno-unused-value -Wno-c++17-extensions
+INFO: [aiecompiler 77-404] Executing Cmd: rm -f /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.json
+INFO: [aiecompiler 77-404] Executing Cmd: kernel_preprocessor /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.cpp -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.json -srcidx 0 -- -std=c++2a -stdlib=libc++  -include-pch /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/me_native.h.pch -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -I /tools/Xilinx/Vitis/2024.2/aietools/data/versal_prod/lib/runtime_cxx/libs/libcxx-9.0.0/include -I /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/lib/clang/16/include -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/target/chessdir -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp_multifunc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/dwfc_multifunc/include -I ${XILINX_HLS}/include -I . -include me_native.h -include me_defines.h -include aie_core.h -Wno-return-stack-address -Wno-missing-declarations -Wno-parentheses-equality -Wno-shift-negative-value -Wno-bitwise-op-parentheses -Wno-unused-value -D__AIENGINE__ -D__PTHREAD_API__ -D__X86SIM__ -DLLVM -D__AIE_ARCH__=10 -D__SRCIDX__=0
+INFO: [aiecompiler 77-404] Executing Cmd: kernel_preprocessor /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.cpp -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.json -srcidx 1 -- -std=c++2a -stdlib=libc++  -include-pch /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/me_native.h.pch -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -I /tools/Xilinx/Vitis/2024.2/aietools/data/versal_prod/lib/runtime_cxx/libs/libcxx-9.0.0/include -I /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/lib/clang/16/include -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/target/chessdir -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp_multifunc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/dwfc_multifunc/include -I ${XILINX_HLS}/include -I . -include me_native.h -include me_defines.h -include aie_core.h -Wno-return-stack-address -Wno-missing-declarations -Wno-parentheses-equality -Wno-shift-negative-value -Wno-bitwise-op-parentheses -Wno-unused-value -D__AIENGINE__ -D__PTHREAD_API__ -D__X86SIM__ -DLLVM -D__AIE_ARCH__=10 -D__SRCIDX__=1
+INFO: [aiecompiler 77-404] Executing Cmd: kernel_preprocessor /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.cpp -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.json -srcidx 2 -- -std=c++2a -stdlib=libc++  -include-pch /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/me_native.h.pch -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -I /tools/Xilinx/Vitis/2024.2/aietools/data/versal_prod/lib/runtime_cxx/libs/libcxx-9.0.0/include -I /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/lib/clang/16/include -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/target/chessdir -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp_multifunc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/dwfc_multifunc/include -I ${XILINX_HLS}/include -I . -include me_native.h -include me_defines.h -include aie_core.h -Wno-return-stack-address -Wno-missing-declarations -Wno-parentheses-equality -Wno-shift-negative-value -Wno-bitwise-op-parentheses -Wno-unused-value -D__AIENGINE__ -D__PTHREAD_API__ -D__X86SIM__ -DLLVM -D__AIE_ARCH__=10 -D__SRCIDX__=2
+INFO: [aiecompiler 77-404] Executing Cmd: kernel_preprocessor /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.cpp -o /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_kernels.json -srcidx 3 -- -std=c++2a -stdlib=libc++  -include-pch /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/me_native.h.pch -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -I /tools/Xilinx/Vitis/2024.2/aietools/data/versal_prod/lib/runtime_cxx/libs/libcxx-9.0.0/include -I /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/lib/clang/16/include -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/target/chessdir -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/DWFC_fp_multifunc/include -I ${XILINX_VITIS_AIETOOLS}/data/versal_prod/lib/designware/dwfc_multifunc/include -I ${XILINX_HLS}/include -I . -include me_native.h -include me_defines.h -include aie_core.h -Wno-return-stack-address -Wno-missing-declarations -Wno-parentheses-equality -Wno-shift-negative-value -Wno-bitwise-op-parentheses -Wno-unused-value -D__AIENGINE__ -D__PTHREAD_API__ -D__X86SIM__ -DLLVM -D__AIE_ARCH__=10 -D__SRCIDX__=3
+INFO: [aiecompiler 77-6447] Executing Cmd: aieir_be --time-passes=0  --disable-om-fifo-insertion=false  --fast-nonlinearfloats=false  --high-performance=false  --debug-halt-aie=false  --single-mm2s-channel=false  --stacksize=1024  --output-archive=libadf.a  --disable-multirate=false  --include="/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/." --include="/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility" --include="/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async" --include="/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full" --include="/tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie" --include="/tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie" --include="/tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie" --Xelfgen="-j8" --fastmath=false  --event-trace-advanced-mapping=0  --gen-graph-cleanup=false  --use-canonical-net-names=false  --use-phy-shim=true  --trace-aiesim-option=0  --event-trace-windowed=false  --num-trace-streams=16  --adf-api-log-level=2  --enable-partition=false  --quiet=false  --exec-timed=0  --keep-intermediate-results=false  --enable-profiling=false  --runtime-opt=true  --part=xcvc1902-vsva2197-2MP-e-S  --disable-ordered-merge-error=false  --disable-transform-merge-broadcast=true  --verbose=true  --nodot-graph=false  --disable-transform-broadcast-split=true  --pl-freq=625  --trace-plio-width=64  --broadcast-enable-core=true  --kernel-address-location=false  --target=x86sim --swfifo-threshold=40  --workdir=/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work  --exit-after=complete  --test-iterations=-1  --known-tripcount=false  --write-partitioned-file=true  --schemafile=AIEGraphSchema.json  --async-rtp-blocking-update=false  --lock-fence-mode=1  --enable-reconfig=false  --evaluate-fifo-depth=false  --event-trace-port=gmio --xlopt=1  --extend-trace-partition=false  --graph-iterator-event=false  --optimize-pktids=false  --no-init=false  --fast-floats=true  --large-kernel-program=false  --heapsize=1024  --enable-reconfig-dma-autostart=false  --disable-dma-autostart=false  --json=/home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.json
+688: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.json
+DEBUG:BuildIR:### Building AIEIr 
+INFO: [aiecompiler 77-757] Opening input file: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app.json
+INFO: [aiecompiler 77-6287] Emitting AIEIr in file: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/test_app_aieir_dump.txt
+DEBUG:BuildIR:### Done with  Building AIEIr 
+INFO: [aiecompiler 77-656] Processing Graph 'root'
+DEBUG:MultirateAnalysis:### Entering MULTIRATE ANALYSIS pass
+INFO: [aiecompiler 77-5917] Repetition count for g.I.FFTwinproc.m_fftKernels[0] is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.k[1] is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.k[0] is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.k[2] is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.fv31 is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.fv1 is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.fv0 is 1.
+INFO: [aiecompiler 77-5917] Repetition count for g.fs1 is 1.
+DEBUG:MultirateAnalysis:### Completing MULTIRATE ANALYSIS pass
+INFO: [aiecompiler 77-5607] ### Entering X86Sim Switch Configuration pass
+INFO: [aiecompiler 77-5606] ### Done with X86Sim Switch Configuration pass
+DEBUG:Buildx86simCFGraph:### Entering Build CFGraph pass
+DEBUG:Buildx86simCFGraph:### CF Graph is built
+INFO: [aiecompiler 77-610] Performing x86Sim Graph Analysis
+Start processing Node Instances.
+Processing Node Instance: me  i0:b0 runtime:0.6999 {
+   portinst: i0_pi0 idx[0] datatype:buff<cint16> mem in bw_utlization = 1 (variable name:  m_fftKernels[0].in[0])
+   portinst: i0_po0 idx[1] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  m_fftKernels[0].out[0])
+   portinst: i0_fft_256_tmp1 idx[-1] datatype:arr<cint32>[256]> lut inout bw_utlization = 1 (variable name:  fft_buf1[0])
+   portinst: i0_fft_256_tmp2 idx[-1] datatype:arr<cint32>[256]> lut inout bw_utlization = 1 (variable name:  fft_buf2[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i1:b1 runtime:0.6 {
+   portinst: i1_pi0 idx[0] datatype:buff<cint16> mem in bw_utlization = 1 (variable name:  k[0].in[0])
+   portinst: i1_pi1 idx[1] datatype:arr<cint16>[256]> rtp in bw_utlization = 1 synctype:async (variable name:  k[0].in[1])
+   portinst: i1_po0 idx[2] datatype:strm<cacc48> cascade out bw_utlization = 1 (variable name:  k[0].out[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i2:b2 runtime:0.6 {
+   portinst: i2_pi0 idx[0] datatype:buff<cint16> mem in bw_utlization = 1 (variable name:  k[1].in[0])
+   portinst: i2_pi1 idx[1] datatype:arr<cint16>[256]> rtp in bw_utlization = 1 synctype:async (variable name:  k[1].in[1])
+   portinst: i2_pi2 idx[2] datatype:strm<cacc48> cascade in bw_utlization = 1 (variable name:  k[1].in[2])
+   portinst: i2_po0 idx[3] datatype:strm<cacc48> cascade out bw_utlization = 1 (variable name:  k[1].out[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i3:b3 runtime:0.6 {
+   portinst: i3_pi0 idx[0] datatype:buff<cint16> mem in bw_utlization = 1 (variable name:  k[2].in[0])
+   portinst: i3_pi1 idx[1] datatype:arr<cint16>[256]> rtp in bw_utlization = 1 synctype:async (variable name:  k[2].in[1])
+   portinst: i3_pi2 idx[2] datatype:strm<cacc48> cascade in bw_utlization = 1 (variable name:  k[2].in[2])
+   portinst: i3_po0 idx[3] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  k[2].out[0])
+   portinst: i3_po1 idx[4] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  k[2].out[1])
+   portinst: i3_po2 idx[5] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  k[2].out[2])
+   portinst: i3_po3 idx[6] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  k[2].out[3])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i4:b4 {
+   portinst: i4_po0 idx[-1] datatype:strm<cint16> stream out bw_utlization = 1 (variable name:  px[0].out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i5:b5 {
+   portinst: i5_po0 idx[-1] datatype:strm<cint16> stream out bw_utlization = 1 (variable name:  px[1].out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i6:b6 {
+   portinst: i6_po0 idx[-1] datatype:strm<cint16> stream out bw_utlization = 1 (variable name:  px[2].out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i7:b7 {
+   portinst: i7_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  py[0].in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i8:b8 {
+   portinst: i8_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  py[1].in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i9:b9 {
+   portinst: i9_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  py[2].in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i10:b10 {
+   portinst: i10_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  py[3].in[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i11:b11 runtime:0.6 {
+   portinst: i11_pi0 idx[0] datatype:buff<int16> mem in bw_utlization = 1 (variable name:  fv0.in[0])
+   portinst: i11_po0 idx[1] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  fv0.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i12:b12 runtime:0.6 {
+   portinst: i12_pi0 idx[0] datatype:buff<int16> mem in bw_utlization = 1 (variable name:  fv1.in[0])
+   portinst: i12_po0 idx[1] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  fv1.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i13:b13 runtime:0.6 {
+   portinst: i13_pi0 idx[0] datatype:buff<int16> mem in bw_utlization = 1 (variable name:  fv31.in[0])
+   portinst: i13_po0 idx[1] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  fv31.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: me  i14:b14 runtime:0.6 {
+   portinst: i14_pi0 idx[0] datatype:buff<int16> mem in bw_utlization = 1 (variable name:  fs1.in[0])
+   portinst: i14_po0 idx[1] datatype:buff<cint16> mem out bw_utlization = 1 (variable name:  fs1.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i15:b15 {
+   portinst: i15_po0 idx[-1] datatype:strm<int16> stream out bw_utlization = 1 (variable name:  pfin.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i16:b16 {
+   portinst: i16_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  pv0.in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i17:b17 {
+   portinst: i17_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  pv1.in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i18:b18 {
+   portinst: i18_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  pv31.in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i19:b19 {
+   portinst: i19_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  ps1.in[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i20:b20 {
+   portinst: i20_po0 idx[-1] datatype:strm<cint16> stream out bw_utlization = 1 (variable name:  pxi.out[0])
+}
+Node Instance processing done.
+Processing Node Instance: plio  nodeinst:i21:b21 {
+   portinst: i21_pi0 idx[-1] datatype:strm<cint16> stream in bw_utlization = 1 (variable name:  pyi.in[0])
+}
+Node Instance processing done.
+Finished processing Node Instances.
+Processing: Channel net0: Single :src:i20_po0 dst:i0_pi0
+Processing: Channel net1: Single :src:i0_po0 dst:i21_pi0
+Processing: Channel net2: Single :src:i4_po0 dst:i1_pi0
+Processing: Channel net3: Single :src:i5_po0 dst:i2_pi0
+Processing: Channel net4: Single :src:i6_po0 dst:i3_pi0
+Processing: Channel net5: Single :src:i1_po0 dst:i2_pi2
+Processing: Channel net6: Single :src:i2_po0 dst:i3_pi2
+Processing: Channel net7: Single :src:i3_po0 dst:i7_pi0
+Processing: Channel net8: Single :src:i3_po1 dst:i8_pi0
+Processing: Channel net9: Single :src:i3_po2 dst:i9_pi0
+Processing: Channel net10: Single :src:i3_po3 dst:i10_pi0
+Processing: Channel net11: Single :src:i15_po0 dst:{broadcast i11_pi0 i12_pi0 i13_pi0 i14_pi0 }
+Processing: Channel net15: Single :src:i11_po0 dst:i16_pi0
+Processing: Channel net16: Single :src:i12_po0 dst:i17_pi0
+Processing: Channel net17: Single :src:i13_po0 dst:i18_pi0
+Processing: Channel net18: Single :src:i14_po0 dst:i19_pi0
+### Channel processing Done. ####
+INFO: [aiecompiler 77-600] Emitting x86Sim Code
+INFO: [aiecompiler 77-608] New x86Sim Code Generation Complete
+INFO: [aiecompiler 77-599] Building simulation executable
+INFO: [aiecompiler 77-404] Executing Cmd: make -j4 -C /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/pthread -f makefile -O --no-print-directory all 
+debug=no
+debug_lib_x86sim=no
+address_sanitizer=no
+fixup_kernel_sources=no
+clang_static_analyzer=no
+/tools/Xilinx/Vitis/2024.2/aietools/bin/aie_clang++ -S -emit-llvm -fPIC -c -o wrap_fft_frontend_w1_ch.cpp.ll -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -D__AIENGINE__ -D__AIE_ARCH__=10 -std=c++2a -stdlib=libc++ -gdwarf-4 \
+-MT wrap_fft_frontend_w1_ch.cpp.ll -MMD -MP -MF wrap_fft_frontend_w1_ch.cpp.Td   wrap_fft_frontend_w1_ch.cpp
+/tools/Xilinx/Vitis/2024.2/aietools/bin/aie_clang++ -S -emit-llvm -fPIC -c -o wrap_fft_frontend_w1_chv.cpp.ll -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -D__AIENGINE__ -D__AIE_ARCH__=10 -std=c++2a -stdlib=libc++ -gdwarf-4 \
+-MT wrap_fft_frontend_w1_chv.cpp.ll -MMD -MP -MF wrap_fft_frontend_w1_chv.cpp.Td   wrap_fft_frontend_w1_chv.cpp
+/tools/Xilinx/Vitis/2024.2/aietools/bin/aie_clang++ -S -emit-llvm -fPIC -c -o wrap_fft_pw_cascade.cpp.ll -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -D__AIENGINE__ -D__AIE_ARCH__=10 -std=c++2a -stdlib=libc++ -gdwarf-4 \
+-MT wrap_fft_pw_cascade.cpp.ll -MMD -MP -MF wrap_fft_pw_cascade.cpp.Td   wrap_fft_pw_cascade.cpp
+g++ -fPIC -E -MT wrap_test_app.cpp.o -M -MM -MP -MF wrap_test_app.cpp.d -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie wrap_test_app.cpp
+g++ -fPIC -c -o PthreadSimBasic.cpp.o -MT PthreadSimBasic.cpp.o -MMD -MP -MF PthreadSimBasic.cpp.Td -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -std=c++17 PthreadSimBasic.cpp
+g++ -fPIC -c -o PthreadSimXmc.cpp.o -MT PthreadSimXmc.cpp.o -MMD -MP -MF PthreadSimXmc.cpp.Td -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -std=c++17 PthreadSimXmc.cpp
+/tools/Xilinx/Vitis/2024.2/aietools/bin/aie_clang++ -S -emit-llvm -fPIC -c -o wrap_fft_ifft_dit_1ch.cpp.ll -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -D__AIENGINE__ -D__AIE_ARCH__=10 -std=c++2a -stdlib=libc++ -gdwarf-4 \
+-MT wrap_fft_ifft_dit_1ch.cpp.ll -MMD -MP -MF wrap_fft_ifft_dit_1ch.cpp.Td   wrap_fft_ifft_dit_1ch.cpp
+set -o pipefail; \
+export XILINX_VITIS_AIETOOLS_X86SIM_OPT_OPTIONS="--thread-local-globals=0 --external-to-internal-linkage=0 --align-globals"; /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/opt -S -load-pass-plugin=/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o/libLLVMX86SimOpt.so -passes=x86simopt wrap_fft_pw_cascade.cpp.ll -o wrap_fft_pw_cascade.cpp.opt.ll 2>&1 | tee wrap_fft_pw_cascade.cpp.opt.ll.log
+Add module pass X86SimAlignGlobalsPass
+Set alignment for 'constinit' to 32
+Set alignment for '__tls_guard' to 32
+set -o pipefail; \
+export XILINX_VITIS_AIETOOLS_X86SIM_OPT_OPTIONS="--thread-local-globals=0 --external-to-internal-linkage=0 --align-globals"; /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/opt -S -load-pass-plugin=/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o/libLLVMX86SimOpt.so -passes=x86simopt wrap_fft_frontend_w1_chv.cpp.ll -o wrap_fft_frontend_w1_chv.cpp.opt.ll 2>&1 | tee wrap_fft_frontend_w1_chv.cpp.opt.ll.log
+Add module pass X86SimAlignGlobalsPass
+Set alignment for 'constinit' to 32
+set -o pipefail; \
+export XILINX_VITIS_AIETOOLS_X86SIM_OPT_OPTIONS="--thread-local-globals=0 --external-to-internal-linkage=0 --align-globals"; /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/opt -S -load-pass-plugin=/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o/libLLVMX86SimOpt.so -passes=x86simopt wrap_fft_frontend_w1_ch.cpp.ll -o wrap_fft_frontend_w1_ch.cpp.opt.ll 2>&1 | tee wrap_fft_frontend_w1_ch.cpp.opt.ll.log
+Add module pass X86SimAlignGlobalsPass
+Set alignment for 'constinit' to 32
+set -o pipefail; \
+export XILINX_VITIS_AIETOOLS_X86SIM_OPT_OPTIONS="--thread-local-globals=0 --external-to-internal-linkage=0 --align-globals"; /tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/opt -S -load-pass-plugin=/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o/libLLVMX86SimOpt.so -passes=x86simopt wrap_fft_ifft_dit_1ch.cpp.ll -o wrap_fft_ifft_dit_1ch.cpp.opt.ll 2>&1 | tee wrap_fft_ifft_dit_1ch.cpp.opt.ll.log
+Add module pass X86SimAlignGlobalsPass
+Set alignment for 'constinit' to 32
+Set alignment for '__tls_guard' to 32
+/tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/clang -fpic -fvisibility=hidden -c -o wrap_fft_pw_cascade.cpp.o  wrap_fft_pw_cascade.cpp.opt.ll
+g++ -fPIC -c -o PthreadSim.cpp.o -MT PthreadSim.cpp.o -MMD -MP -MF PthreadSim.cpp.Td -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -std=c++17 PthreadSim.cpp
+/tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/clang -fpic -fvisibility=hidden -c -o wrap_fft_frontend_w1_chv.cpp.o  wrap_fft_frontend_w1_chv.cpp.opt.ll
+/tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/clang -fpic -fvisibility=hidden -c -o wrap_fft_frontend_w1_ch.cpp.o  wrap_fft_frontend_w1_ch.cpp.opt.ll
+g++ -fPIC -c -o PthreadSimSwemu.cpp.o -I /tools/Xilinx/Vitis/2024.2/include -MT PthreadSimSwemu.cpp.o -MMD -MP -MF PthreadSimSwemu.cpp.Td -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -std=c++17 PthreadSimSwemu.cpp
+/tools/Xilinx/Vitis/2024.2/aietools/lnx64.o/tools/clang/bin/clang -fpic -fvisibility=hidden -c -o wrap_fft_ifft_dit_1ch.cpp.o  wrap_fft_ifft_dit_1ch.cpp.opt.ll
+/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/bin/ld -o aie_kernels_obj.o -r wrap_fft_ifft_dit_1ch.cpp.o wrap_fft_pw_cascade.cpp.o wrap_fft_frontend_w1_chv.cpp.o wrap_fft_frontend_w1_ch.cpp.o -L/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o -lc++ -lc++abi  
+aie_g++ -shared -o libxmcsim.so -D__AIE_ARCH__=10 aie_kernels_obj.o  PthreadSimXmc.cpp.o PthreadSim.cpp.o -lc++ -lpthread -ladf_api_x86sim -lx86simDummySocketUtil -lx86simStreamApiAIE10 -lx86sim -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/lib64 
+aie_g++ -shared -o libsim.so -D__AIE_ARCH__=10 aie_kernels_obj.o  PthreadSimSwemu.cpp.o PthreadSim.cpp.o -lc++ -lpthread -ladf_api_x86sim -lx86simDummySocketUtil -lx86simStreamApiAIE10 -lx86sim -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/lib64 
+g++ -fPIC -c -o wrap_test_app.cpp.o -MT wrap_test_app.cpp.o -MMD -MP -MF wrap_test_app.cpp.Td -g  -D__X86SIM__ -D__PTHREAD_API__ -fvisibility=hidden -D__AIE_ARCH__=10 -D__LOCK_FENCE_MODE__=0 -DAIE_OPTION_SCALAR_FLOAT_ON_VECTOR -I ../.. -I /tools/Xilinx/Vitis/2024.2/aietools/include -I /tools/Xilinx/Vitis/2024.2/aietools/data/osci_systemc/include -I /tools/Xilinx/Vitis/2024.2/aietools/tps/boost_1_72_0 -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/. -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/utility -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_async -I /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/../../../kernels/fft_full -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/include/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L1/src/aie -I /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp/L2/include/aie -std=c++17 -O1 wrap_test_app.cpp
+aie_g++ -o sim.out -D__AIE_ARCH__=10 aie_kernels_obj.o  PthreadSimBasic.cpp.o PthreadSim.cpp.o wrap_test_app.cpp.o -lpthread -ladf_api_x86sim -lx86simSocketUtil -lx86simStreamApiAIE10 -lx86sim -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/lib/lnx64.o -Wl,-R/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/lib64 
+DEBUG:X86SimControlProgramData:### Entering Control Program Data Generation pass
+DEBUG:X86SimControlProgramData:### Completing Control Program Data Generation pass for x86sim.
+INFO: [aiecompiler 77-6228] ### Entering Packager pass
+INFO: [aiecompiler 77-4236] Adding hardware components under: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/hw.o  
+INFO: [aiecompiler 77-4237] Adding software components under: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/sw.o  
+INFO: [aiecompiler 77-4235] Adding emulation and config components under: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/temp/cfg.o 
+INFO: [aiecompiler 77-1086] Generating hand-off archive: libadf.a
+/tools/Xilinx/Vitis/2024.2/aietools/tps/lnx64/gcc/bin/ar: creating libadf.a
+INFO: [aiecompiler 77-6227] ### Done with Packager pass (180183312 secs)
+INFO: [aiecompiler 77-6439] Run completed. Find additional information in:
+	Guidance: /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/reports/guidance.html
+
+INFO: [aiecompiler 77-6440] Use the vitis_analyzer tool to visualize and navigate the relevant reports. Run: 
+	vitis_analyzer /home/pedrots/dissertacao/aie-fft-convolution/designs/test/fft_full_lat/Work/test_app.aiecompile_summary
+
+Compilation Complete
+(WARNING:0, CRITICAL-WARNING:0, ERROR:0)
+INFO: [v++ 60-791] Total elapsed time: 0h 0m 30s
+INFO: Reading options file './Work/options/x86sim.options'.
+Simulation completed successfully returning zero

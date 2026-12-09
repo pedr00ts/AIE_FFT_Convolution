@@ -93,6 +93,8 @@ integer FFT models give them. The kernels come from `kernels/`. C3-24-K31/direct
 convolution kernels, extended to kernel sizes up to 31; the design folder comes first in
 the include path, so they replace the shared ones for that design only.
 
+
+
 ## Requirements
 
 - AMD Vitis 2024.2 with the AI Engine tools (`v++`, `x86simulator`, `aiesimulator`), and the
@@ -213,9 +215,15 @@ python3 model/eval_snr.py --runs networks/C4-24 networks/C3-24-K15 networks/C3-2
 ```
 
 `train.py` writes `runs/<tag>/`, of which `networks/<name>/` keeps `arch.json`, the model
-and the weights; its docstring has the commands of the three networks. `quant_eval.py`
+and the weights; its docstring has the commands of the three networks and of the 8-filter
+networks (C3-8, C3-8-K15, C3-8-K31, C2-8, C2-8-K15, C2-8-K31 and C4-8). `quant_eval.py`
 calibrates the integer network as `gen_vectors.py` does and scores the float, direct and FFT
-versions on the evaluation frames (`results/model/`). `eval_snr.py` gives the accuracy of
+versions on the evaluation frames (`results/model/`). `--nfft full` computes each layer
+with a single transform covering its whole input instead of overlap-save blocks,
+`--cint32-layer all` keeps the spectra and products in 32 bits, and `--arith dsplib` runs the
+transforms in the stage-by-stage fixed-point arithmetic of the DSP Library
+(`model/fft_fixed.py`, shared with `analysis/fft_emul.py`) instead of exact transforms rounded
+once. `eval_snr.py` gives the accuracy of
 the float networks at every SNR.
 
 ## Citation
