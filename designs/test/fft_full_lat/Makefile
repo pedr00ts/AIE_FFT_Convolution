@@ -1,7 +1,7 @@
-# fft_full_lat -- unit test of the kernels the latency-reduced full-FFT designs add (see test_graph.h):
+# Unit test of the kernels added by the latency-reduced full-length FFT designs (test_graph.h).
 #
 #   make test      data, x86 simulation, AI Engine compile and simulation, comparison
-#   make compare   only the comparison of the last runs
+#   make compare   comparison of the last runs only
 REPO        ?= ../../..
 KERNELS     ?= $(REPO)/kernels
 DSPLIB_ROOT ?= /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp

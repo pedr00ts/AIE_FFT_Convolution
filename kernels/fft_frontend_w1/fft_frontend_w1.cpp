@@ -1,17 +1,8 @@
 #include "fft_frontend_w1.h"
 
-// I/Q de-interleave + overlap-save framing, with aligned stores wherever possible.
-//
-//   * INTERIOR blocks (all NFFT samples inside [0, NSAMP), i.e. every block but the first
-//     and the last one or two) are written with ALIGNED stores only: the destination of
-//     block b, channel c, sample group i is out + ((b*IN_CH + c)*NFFT + i)*2, a multiple
-//     of 32 int16. They are fully overwritten (real from the input, imag zero via the zip),
-//     so they need no pre-zeroing.
-//   * One load pair + one unzip feeds BOTH channels.
-//   * EDGE blocks, 2-3 of them, are zeroed and then the valid span is copied with
-//     unaligned stores.
-// An unaligned vector store costs ~119 cycles here, against 1-2 for an aligned one; framing
-// every block with unaligned stores took 37.6 us per inference on C3-24-K15.
+// I/Q de-interleave and overlap-save framing.
+// Interior blocks use aligned stores only, with one load pair feeding both channels. The
+// two or three edge blocks are zeroed, then their valid span is copied.
 
 template<unsigned IN_CH, unsigned NSAMP, unsigned K, unsigned NFFT, unsigned NBLOCKS>
 void fft_frontend_w1<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
@@ -25,12 +16,12 @@ void fft_frontend_w1<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
     int16*       out_i16 = reinterpret_cast<int16*>(out_blocks.data());
     const aie::vector<int16, VEC> vz = aie::zeros<int16, VEC>();
 
-    // interior blocks: base(b) = b*L - SKEW >= 0  and  base(b) + NFFT <= NSAMP
+    // Interior blocks: b*L - SKEW >= 0 and b*L - SKEW + NFFT <= NSAMP
     constexpr int B_LO = ((int)SKEW + (int)L - 1) / (int)L;
     constexpr int B_HI_RAW = ((int)NSAMP - (int)NFFT + (int)SKEW) / (int)L;
     constexpr int B_HI = (B_HI_RAW > (int)NBLOCKS - 1) ? (int)NBLOCKS - 1 : B_HI_RAW;
 
-    // ---- interior: aligned stores, one load pair per 16 samples for both channels ----
+    // Interior: aligned stores, one load pair per 16 samples for both channels
     for (int b = B_LO; b <= B_HI; b++)
         chess_loop_range(1,)
     {
@@ -52,7 +43,7 @@ void fft_frontend_w1<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
         }
     }
 
-    // ---- edge blocks: zero, then copy the valid span ----
+    // Edge blocks: zero, then copy the valid span
     for (unsigned b = 0; b < NBLOCKS; b++) {
         if ((int)b >= B_LO && (int)b <= B_HI) continue;
         int16* blk = out_i16 + b * IN_CH * NFFT * 2;

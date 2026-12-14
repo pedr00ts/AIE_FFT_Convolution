@@ -1,5 +1,4 @@
-// conv1d_template.h -- convolution layer after w1, for odd kernel sizes up to 31; see
-// conv1d_template.cpp.
+// Convolution layer after w1, for odd kernel sizes up to 31; see conv1d_template.cpp.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

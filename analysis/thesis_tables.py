@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-thesis_tables.py -- Tables 4.5 and 4.6 of the dissertation from the board results.
+Tables 4.5 and 4.6 of the dissertation from the board results.
 
     python3 analysis/thesis_tables.py [--results results]
 
-Table 4.6: interval and throughput from the 1,248-frame throughput run, and latency as the
-mean of the run-first AIE counter over 20 runs (the first of 21 dropped).
-Table 4.5: accuracy of every design over the 12,480 evaluation frames, and the exact
-McNemar test between the direct and FFT designs of each network. It also checks that the
-asynchronous designs produce exactly the outputs of the synchronous ones.
+Table 4.6: interval and throughput from the 1,248-frame run, and latency as the mean of the
+run-first AIE counter over the last 20 of 21 runs. Table 4.5: the accuracy of every design
+on the 12,480 evaluation frames, and the exact McNemar test between the direct and FFT
+designs of each network. It also checks that the asynchronous designs give exactly the
+outputs of the synchronous ones.
 """
 import argparse, csv, math, os, re, statistics as st
 
 import numpy as np
 
-# Thesis row -> suffix of the files in results/board.
+# Table row -> suffix of the files in results/board
 DESIGNS = [
     ("C4-24", "Direct", "d24_xe"),
     ("C4-24", "Sync FFT", "d24_fft_rnd"),

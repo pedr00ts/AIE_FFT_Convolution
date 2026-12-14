@@ -1,15 +1,6 @@
-// dense_w18_lut.h -- output dense layer (64 inputs, 24 classes) with a table-based softmax;
-// see dense_w18_lut.cpp.
+// Output dense layer (64 inputs, 24 classes) with a table-based softmax.
 // Derived from the dense layers of the AMD RadioML reference design (MIT licence,
 // Copyright (C) 2024, Advanced Micro Devices, Inc.).
-//
-// Softmax through a lookup table, with the scale s of the logits (SCALE_ACT of this layer):
-// softmax is shift-invariant but not scale-invariant. With d_i = max - l_i (an integer >= 0):
-//     e_i = lut[d_i]  (= round(32767 * exp(-s * d_i)), built on the host)   or 0 past the table
-//     p_i = round(32767 * e_i / sum_j e_j)            -- integer arithmetic only
-// The largest logit always gets lut[0] = 32767 (> 0), so the sum is never zero, and the
-// table is monotonic, so the argmax is that of the logits. Matches the exact float softmax
-// to within ~3 LSB of 32767, and takes the same time for every frame.
 
 #pragma once
 #include <adf.h>

@@ -1,28 +1,22 @@
 #!/usr/bin/env python3
 """
-gen_host.py -- XRT host programs for a generated RadioML design (direct, overlap-save FFT or
-full-length FFT).
+Write the XRT host programs of a design.
 
-Run it in the design directory after `make hw`, which writes Work/ps/c_rts/aie_control_xrt.cpp:
+Run it in the design folder after `make hw`:
 
     python3 ../../../generate/gen_host.py --mode latency --run-first --out host/latency_pipeline.cpp
     python3 ../../../generate/gen_host.py --mode tput --input data/data_iq_board.txt --out host/tput.cpp
 
-What it reads
-  radioml_top_app.cpp            which RTP port gets which data/*-rtp.txt file (the app's
-                                 load blocks, in order), and the FFT shard port arrays
-  data/*-rtp.txt                 value counts, so every host array has the exact size
-  Work/ps/c_rts/aie_control_xrt.cpp   the names XRT knows; every port name is checked
-                                 against it, so a wrong name fails here, not on the board
+It reads the RTP loads of radioml_top_app.cpp, the sizes of data/*-rtp.txt and the port
+names in Work/ps/c_rts/aie_control_xrt.cpp, so a wrong port name fails here, not on the board.
 
-Modes
-  latency  one inference per process: AIE pipeline latency (io_stream_start_difference_cycles,
-           GMIO in -> GMIO out) and wall clock. Run it 21 times and drop the first (cold start).
-  tput     N inferences from --input (N = values / 2048): interval from
-           io_stream_start_to_bytes_transferred_cycles on the output over N-1 intervals,
-           wall clock, and board_out.txt (24 values per line) for board_eval.py score.
+Modes:
+  latency  one inference per process: AIE latency from GMIO input to GMIO output, and wall
+           clock. Run it 21 times and drop the first (cold start).
+  tput     N inferences from --input: interval over N-1 inferences, wall clock, and
+           board_out.txt (24 values per line) for board_eval.py score.
 
-Host arrays are alignas(32) static (stack arrays crash with SIGBUS on the board).
+Host arrays are static and 32-byte aligned: stack arrays crash with SIGBUS on the board.
 """
 import argparse, os, re, sys
 
@@ -59,9 +53,9 @@ def count_ints(path):
     return n
 
 
-# ---- 1. port -> file, from the app's load blocks (sequential: read_file then update) ----
+# RTP ports and their files, from the load blocks of the app
 main = app[app.find("int main"):]
-var2file, rtps = {}, []           # rtps: (port, file, slice) ; slice = (start, count) or None
+var2file, rtps = {}, []           # rtps: (port, file, slice); slice = (start, count) or None
 for ln in main.splitlines():
     m = re.search(r'read_file<[^>]*>\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)', ln)
     if m:
@@ -69,10 +63,10 @@ for ln in main.splitlines():
     for m in re.finditer(r"aie_dut\.update\(\s*aie_dut\.([\w.]+)\s*,\s*(\w+)\s*,", ln):
         port, var = m.group(1), m.group(2)
         if var not in var2file:
-            sys.exit(f"cannot tell which file feeds {port} (variable {var}) -- send me the app")
+            sys.exit(f"cannot tell which file feeds {port} (variable {var})")
         rtps.append((port, var2file[var], None))
 
-# ---- 2. FFT shard arrays: port<direction::in> hfft_w3[12], biases_w3[12]; ----
+# FFT shard arrays: hfft_<L>[S], biases_<L>[S]
 for m in re.finditer(r"port<direction::in>\s*hfft_(\w+)\[(\d+)\]\s*,\s*biases_\1\[(\d+)\]", app):
     nm, S = m.group(1), int(m.group(2))
     ball = f"data/{nm}_biases-rtp.txt"
@@ -84,11 +78,9 @@ for m in re.finditer(r"port<direction::in>\s*hfft_(\w+)\[(\d+)\]\s*,\s*biases_\1
         rtps.append((f"hfft_{nm}[{s}]", f"data/{nm}_hfft_{s}-rtp.txt", None))
         rtps.append((f"biases_{nm}[{s}]", ball, (s * ops, ops)))
 
-# ---- 2c. full-FFT chain arrays (gen_fft_graph.py --variant full):
-#      port<direction::in> hcas_w1[8], biases_w1[8];
-#      hcas_<L>[c*G + g] <- data/<L>_hcas_<c>_<g>-rtp.txt (input channel c, chain g; complex values
-#      as re, im int16 pairs), and save kernel t's biases = <L>_biases-rtp.txt[t*OGS : (t+1)*OGS],
-#      as the app's own load loops do them
+# Full-length FFT chain arrays: hcas_<L>[c*G + g] from data/<L>_hcas_<c>_<g>-rtp.txt
+# (input channel c, chain g), and the biases of save kernel t from a slice of
+# <L>_biases-rtp.txt
 for m in re.finditer(r"port<direction::in>\s*hcas_(\w+)\[(\d+)\]\s*,\s*biases_\1\[(\d+)\]", app):
     nm, NH, NS = m.group(1), int(m.group(2)), int(m.group(3))
     cg = []
@@ -112,8 +104,7 @@ for m in re.finditer(r"port<direction::in>\s*hcas_(\w+)\[(\d+)\]\s*,\s*biases_\1
     for t in range(NS):
         rtps.append((f"biases_{nm}[{t}]", ball, (t * ogs, ogs)))
 
-# ---- 2b. fallback: framework apps whose main() is not parseable -> RTP list from the
-#      compiled control code, files by the generator's naming convention ----
+# Fallback for framework apps: RTP ports from the compiled control code, files by name
 def rtps_from_control(names):
     out = []
     for nm in sorted(names):
@@ -142,12 +133,12 @@ if not rtps:
     if not rtps:
         sys.exit("no RTP updates found in the app (framework app? rerun with --from-control)")
 
-# ---- 3. check every name against the compiled control code ----
+# Check every port name against the compiled control code
 known = set()
 if os.path.exists(a.control):
     known = set(re.findall(r'"(aie_dut\.[^"]+)"', open(a.control).read()))
 else:
-    print(f"WARNING: {a.control} not found -- port names NOT checked (compile first)")
+    print(f"WARNING: {a.control} not found: port names not checked (compile first)")
 
 
 def xrt_name(port):
@@ -168,7 +159,7 @@ for io in ("aie_dut.gmio_in_data_iq", "aie_dut.gmio_out_data_o"):
     if known and io not in known:
         sys.exit(f"{io} not in {a.control}: was this compiled with GMIO (USE_PLIO removed)?")
 
-# ---- 4. emit ----
+# Write the program
 decl, load, upd = [], [], []
 files_cache = {}
 for i, (port, path, sl) in enumerate(rtps):
@@ -198,7 +189,7 @@ if a.mode == "tput":
 else:
     NITER = 1
 
-head = f"""// GENERATED by gen_host.py --mode {a.mode} from {os.path.basename(a.app)}
+head = f"""// Generated by gen_host.py --mode {a.mode} from {os.path.basename(a.app)}
 // {len(rtps)} RTP updates; names checked against {a.control if known else '(unchecked)'}.
 #include <cstdint>
 #include <chrono>
@@ -249,9 +240,8 @@ int main(int argc, char* argv[])
 
 if a.mode == "latency" and a.warm:
     body = """
-  // Warm measurement, same procedure as host_85_manual_latency.cpp: WARMUP runs, then REPEATS
-  // measured runs, all in this process and in the same order (input async, output async, run).
-  // The first run() of a process pays one-off graph start-up; the warm-up run absorbs it.
+  // Warm latency: WARMUP runs absorb the graph start-up of the process, then REPEATS
+  // measured runs.
   static constexpr unsigned WARMUP = 1, REPEATS = 20;
   std::vector<double> wall, aie;
   try {
@@ -297,8 +287,8 @@ if a.mode == "latency" and a.warm:
 """
 elif a.mode == "latency" and a.run_first:
     body = """
-  // Variant: the graph is started first and the input DMA is issued once run() has returned,
-  // so the AIE counter (first input word -> first output word) excludes graph start-up.
+  // The graph starts first and the input is sent once run() has returned, so the AIE
+  // counter excludes graph start-up.
   static constexpr long SETTLE_US = @SETTLE@;   // wait after run() before sending the input
   auto* handle = new xrt::aie::profiling(my_device);   // leaked if start() fails
   bool prof = true;
@@ -307,7 +297,7 @@ elif a.mode == "latency" and a.run_first:
                   "aie_dut.gmio_in_data_iq", "aie_dut.gmio_out_data_o", 0);
   } catch (const std::exception& e) {
     prof = false;
-    std::printf("profiling counter unavailable (%s) -- wall clock only\\n", e.what());
+    std::printf("profiling counter unavailable (%s); wall clock only\\n", e.what());
   }
   auto t0 = std::chrono::high_resolution_clock::now();
   my_graph.run(NUM_ITER);
@@ -334,8 +324,8 @@ elif a.mode == "latency" and a.run_first:
 """
 elif a.mode == "latency":
     body = """
-  // A profiling object whose start() failed throws from its destructor (implicitly noexcept,
-  // so the process aborts): keep it on the heap and leak it if start() fails.
+  // A profiling object whose start() failed aborts the process in its destructor, so it is
+  // kept on the heap and leaked in that case.
   auto* handle = new xrt::aie::profiling(my_device);
   bool prof = true;
   try {
@@ -343,7 +333,7 @@ elif a.mode == "latency":
                   "aie_dut.gmio_in_data_iq", "aie_dut.gmio_out_data_o", 0);
   } catch (const std::exception& e) {
     prof = false;
-    std::printf("profiling counter unavailable (%s) -- wall clock only\\n", e.what());
+    std::printf("profiling counter unavailable (%s); wall clock only\\n", e.what());
   }
   auto t0 = std::chrono::high_resolution_clock::now();
   sig_iq.async("aie_dut.gmio_in_data_iq", XCL_BO_SYNC_BO_GMIO_TO_AIE, SIG_I_BYTES, 0);
@@ -365,14 +355,14 @@ elif a.mode == "latency":
 """
 else:
     body = """
-  auto* handle = new xrt::aie::profiling(my_device);   // leaked if start() fails, see latency host
+  auto* handle = new xrt::aie::profiling(my_device);   // leaked if start() fails
   bool prof = true;
   try {
     handle->start(xrt::aie::profiling::profiling_option::io_stream_start_to_bytes_transferred_cycles,
                   "aie_dut.gmio_out_data_o", "", SIG_O_BYTES);
   } catch (const std::exception& e) {
     prof = false;
-    std::printf("profiling counter unavailable (%s) -- wall clock only\\n", e.what());
+    std::printf("profiling counter unavailable (%s); wall clock only\\n", e.what());
   }
   auto t0 = std::chrono::high_resolution_clock::now();
   sig_iq.async("aie_dut.gmio_in_data_iq", XCL_BO_SYNC_BO_GMIO_TO_AIE, SIG_I_BYTES, 0);

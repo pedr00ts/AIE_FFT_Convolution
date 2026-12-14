@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""add_taps.py -- add an x86sim output (PLIO file) after every FFT conv layer of a design copy.
+"""
+Add an x86sim output after every FFT convolution layer of a copy of a design.
 
     cp -r designs/C3-24-K15/fft-sync /tmp/x86chk && cd /tmp/x86chk && python3 <repo>/analysis/add_taps.py
 
-Run it in a copy of the design, never in the design itself. It edits:
-  radioml_top_graph.h   a graph output port tap_wN for every conv layer wN, connected to the
-                        buffer that feeds the following pool (the layer's output after bias
-                        and ReLU), so the pool still gets it too
-  radioml_top_app.cpp   one output_plio per tap, writing data/tap_wN.txt (USE_PLIO branch only)
-The conv layer outputs are found from the pool inputs, `connect<> net_wM_in (SRC, layer_wM_0.data_i)`
-with M = N + 1. Re-running on an already tapped tree changes nothing.
+Run it in a copy, never in the design itself. It adds a graph output tap_wN to
+radioml_top_graph.h for every convolution layer wN, on the buffer that feeds the next pool,
+and an output_plio writing data/tap_wN.txt to radioml_top_app.cpp. Running it twice changes
+nothing.
 """
 import re, sys
 
@@ -41,7 +39,7 @@ mk = "".join(f'    plio_tap_w{n} = output_plio::create("plio_tap_w{n}", plio_64_
              f"    connect<>(dut.tap_w{n}, plio_tap_w{n}.in[0]);\n" for n, _ in taps)
 app, k2 = re.subn(r"(    connect<>\(dut\.data_o,\s*plio_out_data_o\.in\[0\]\);\n)", r"\1" + mk, app, count=1)
 if not (k and k2):
-    sys.exit("radioml_top_app.cpp: did not find 'output_plio plio_out_data_o;' and its connect -- edit by hand")
+    sys.exit("radioml_top_app.cpp: did not find 'output_plio plio_out_data_o;' and its connect; edit by hand")
 open("radioml_top_graph.h", "w").write(g)
 open("radioml_top_app.cpp", "w").write(app)
 print("tapped:", ", ".join(f"w{n} <- {src}" for n, src in taps))

@@ -1,18 +1,8 @@
-// concat_nway_template.h -- N-way sequential concatenation, one chunk per firing.
-//
-// Reassembles the FFT layer's per-shard outputs into the [channels][chunk] blocks the
-// rest of the network moves. With repetition_count = NCHUNK, each firing reads SEG int16
-// from every input and writes them end to end:
-//
-//     out[firing] = [ in0 SEG | in1 SEG | ... | in(N-1) SEG ]
-//
-// Because shard s holds channels s*SEG/CHUNK .. and the shards are concatenated in order,
-// the result is in ascending channel order with no permutation needed. That only works
-// because fft_save_regroup emits chunk-major -- see the note in its header.
-//
-// NWAY = 2..8, one specialisation each: ADF needs a fixed run() parameter list, and a
-// tile takes at most 8 incoming DMA channels, so 8 is also the hardware ceiling. The
-// 24-filter designs use the 6-way merge.
+// N-way concatenation, one chunk per firing: out = [in0 SEG | in1 SEG | ...].
+// Joins the outputs of the FFT shards into the [channels][chunk] blocks the next layer
+// reads; the shards are in channel order, so no permutation is needed.
+// NWAY = 2..8, one specialisation each: ADF needs a fixed run() parameter list, and a tile
+// takes at most 8 incoming DMA channels.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

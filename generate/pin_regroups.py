@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""pin_regroups.py -- keep every FFT regroup input block off the last 512 bytes of a tile.
+"""Keep every FFT save-kernel input buffer off the last 512 bytes of a tile.
 
     python3 pin_regroups.py Map_Report.csv radioml_top_app.cpp [--dry-run]
 
-Every build in which a regroup (sav_w*) input block ended at byte 32,768 of a tile's data memory
-deadlocked (6 simulations, 1 board run); every build without one ran. Moving one block lets the
-compiler put another one there, so this pins ALL regroup input blocks: blocks already safe keep
-the address the map gives them, blocks in the last 512 bytes move to a free, 32-byte aligned gap
-of the same memory module that also stays clear of the last 512 bytes. Each regroup port gets one
-location<buffer> line in the app's dut_graph constructor, replacing any written before.
-Recompile and check the new Map_Report.csv: no regroup block may end at byte 32,768.
+Every build in which a save-kernel (sav_w*) input buffer ended at the end of a tile's data
+memory deadlocked. This pins all of them: buffers already clear keep their address, the others
+move to a free, 32-byte aligned gap of the same memory module. Each port gets one
+location<buffer> line in the dut_graph constructor of the app, replacing any written before.
+Recompile and check the new Map_Report.csv.
 """
 import csv, re, sys
 from collections import defaultdict

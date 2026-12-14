@@ -1,12 +1,8 @@
-// conv1d_template_xe.h -- convolution layer after w1 with EXACT firing edges (xe).
-//
-// A firing's input buffer carries IN_CHANNELS x 16 values after the payload: for each
-// channel, the first 16 samples of the NEXT firing (zeros after the last one), written by
-// framer_blk (overlap_framer/). The right padding of each firing reads them, so the result
-// is a continuous 'same' convolution across firings; the left padding is the context kept
-// from the previous firing. Without them (conv1d_template) the right edge of every firing
-// is padded with zeros.
-// Input per firing: IN_CHANNELS*NSAMP_S payload + IN_CHANNELS*16 right context.
+// Convolution layer after w1 with exact firing edges (xe).
+// Each firing's input carries, after the payload, the first 16 samples of the next firing
+// for every channel (zeros after the last), written by framer_blk, so the firings together
+// compute the 'same' convolution of the whole frame.
+// Input per firing: IN_CHANNELS * NSAMP_S payload + IN_CHANNELS * 16 right context.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

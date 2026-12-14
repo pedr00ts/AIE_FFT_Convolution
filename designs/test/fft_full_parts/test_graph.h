@@ -1,6 +1,5 @@
-// test_graph.h -- unit test of the kernels the full-FFT designs use in ways the overlap-save
-// designs never did, each on its own PLIO input and output, so that the x86 and AI Engine
-// simulations of every part can be compared directly (compare.py).
+// Unit test of the kernels the full-length FFT designs use in new ways, each on its own PLIO
+// ports, so the x86 and AI Engine simulations of every part can be compared (compare.py).
 #pragma once
 #include <adf.h>
 #include "fft_ifft_dit_1ch_graph.hpp"
@@ -12,7 +11,7 @@ namespace dsplib = xf::dsp::aie::fft::dit_1ch;
 
 static constexpr unsigned T_NFFT = 64, T_OG = 2, T_SM = 12;
 
-// a chain of three pointwise kernels (input channels 0, 1, 2) for 2 output channels
+// A chain of three pointwise kernels (input channels 0, 1, 2) for 2 output channels
 template<unsigned CL, unsigned SAT>
 class chain3 : public graph {
 public:
@@ -35,7 +34,7 @@ public:
   }
 };
 
-// the same chain ending in fft_pw_cascade_last2: output 0 on y0, output 1 on y1
+// The same chain ending in fft_pw_cascade_last2: output 0 on y0, output 1 on y1
 class chain3_split : public graph {
 public:
   port<input> x[3];

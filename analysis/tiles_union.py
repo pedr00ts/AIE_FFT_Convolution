@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""tiles_union.py -- kernels, compute tiles, buffer tiles and tiles in use from Map_Report.csv files.
+"""
+Kernels, compute tiles, buffer tiles and tiles in use, from Map_Report.csv files.
 
     python3 tiles_union.py [--why] <tree>/Map_Report.csv [more maps ...]
 
---why also lists, for buffers on tiles with no kernel, which kernel each comes from
-
-compute tiles = tiles holding at least one kernel (CLUSTER section)
-tiles in use  = union of compute tiles and tiles holding a buffer (BUFFER section, MEMORY_GROUP)
-buffer-only   = buffer tiles with no kernel
+Compute tiles hold at least one kernel; tiles in use also count the tiles holding only
+buffers. --why lists the kernel of each buffer on a tile with no kernel.
 """
 import csv, re, sys
 

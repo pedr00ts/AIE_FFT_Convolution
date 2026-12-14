@@ -1,25 +1,19 @@
 #!/usr/bin/env python3
-"""fft_emul.py -- does fixed-point FFT arithmetic explain the FFT kernels' extra error?
+"""
+Does the fixed-point arithmetic of the DSP Library FFT explain the extra error of the FFT
+kernels?
 
     python3 analysis/fft_emul.py --run networks/C3-24-K15 --tree /tmp/x86chk --frames /tmp/x86chk/data/data_iq.txt --nfft 64
 
-Same inputs as per_layer.py (the tapped copy of a design). quant_eval's FFT path computes an exact
-float FFT and rounds once per step. The DSPLib FFT (fft_ifft_dit_1ch, cint16 data) instead
-works in stages: cint16 twiddles, cint32 intermediate data, a shift-and-round after every
-stage's twiddle products, and the TP_SHIFT plus saturation to cint16 in the last stage. This
-script emulates that in exact integer arithmetic for a grid of the details the documentation
-leaves open, runs each layer's whole FFT path (forward FFT >> SF, pointwise MAC >> SM, inverse
-FFT >> SI, discard, bias, ReLU) on the kernels' own input, and compares with the x86sim taps
-VALUE FOR VALUE:
-  radix        2 (log2 N stages) or 4 (log4 N stages), one rounding per stage output
-  rnd          rounding of every shift: floor, half_up (round half towards +inf),
-               sym (half away from zero), even (half to even)
-  pw_rnd       rounding of the pointwise kernel's to_vector(SM) (the core's rounding mode)
-  tw           twiddle scale: 32767*w, or 32768*w saturated to 32767
-  internal     c32: cint32 between stages, TP_SHIFT in the last stage (documented scheme);
-               c16: shift spread over the stages, cint16 saturation after each
-A configuration that matches the hardware gives a large share of IDENTICAL values and an
-error-vs-exact distribution equal to the kernel's (per_layer.py: w1 mean 1.13, 8.0% > 4 LSB).
+With the inputs of per_layer.py, it runs the FFT path of each layer in exact integer
+arithmetic for a grid of the details the documentation leaves open, and compares the result
+with the x86sim taps value for value:
+  radix     2 or 4, one rounding per stage
+  rnd       rounding of every shift: floor, half_up, sym (half away from zero), even
+  pw_rnd    rounding of the pointwise kernel's shift
+  tw        twiddle scale: 32767*w, or 32768*w saturated
+  internal  c32 (cint32 between stages) or c16 (cint16 after every stage)
+The configuration that matches the hardware gives the most identical values.
 """
 import argparse, itertools, os, re, sys
 import numpy as np, h5py
@@ -45,7 +39,7 @@ a = ap.parse_args()
 
 I16 = (-32768, 32767)
 
-# The fixed-point transforms live in model/fft_fixed.py, shared with quant_eval.py --arith dsplib.
+# The fixed-point transforms are in model/fft_fixed.py, shared with quant_eval.py.
 from fft_fixed import srs, sat16, fft_fixed, float_fft   # noqa: E402
 
 
@@ -71,7 +65,7 @@ def layer_path(xin, p, sh, radix, rnd, pw_rnd, tw, internal, fwd_float=False, in
     return np.maximum(Q.sat(y + p["b_q"]), 0)
 
 
-# ------------------------------------------------------------------ data (as per_layer.py)
+# Data, as in per_layer.py
 model, arch, stages, dense = Q.load_run(a.run)
 with h5py.File(a.calib, "r") as f:
     Xc = f["X"][:].astype(np.float64)

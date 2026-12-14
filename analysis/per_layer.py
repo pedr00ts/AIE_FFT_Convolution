@@ -1,22 +1,18 @@
 #!/usr/bin/env python3
-"""per_layer.py -- FFT kernels against the integer model, one layer at a time.
+"""
+FFT kernels against the integer model, one layer at a time.
 
     python3 analysis/per_layer.py --run networks/C3-24-K15 --tree /tmp/x86chk --frames /tmp/x86chk/data/data_iq.txt \
         [--nfft 64 ...the calibration options of the quant_eval.py run]
 
-Inputs
-  --frames    the x86sim input (int16, interleaved I/Q, 2,048 per frame)
-  --tree      the tapped copy of the design (add_taps.py, then make x86all): x86simulator_output/data/tap_wN.txt (from add_taps.py),
-              radioml_top_graph.h (chunking of each layer's output) and data/wN_fft_shifts.h
-Every layer is fed the KERNELS' OWN input (the frames for w1, maxpool of the previous tap after
-that), so each layer's error is its own and does not include the layers before it. For each
-layer three outputs are compared, all after bias and ReLU, as the tap sees them:
-  exact   direct convolution with the hardware's rounding (rshift_sym), the reference
-  model   quant_eval's fixed-point FFT path with the HARDWARE's shift constants
-  kernel  the x86sim tap (identical to the board, step 1)
-Reported per layer: kernel-exact and model-exact error (mean |e|, mean signed e = bias, max,
-share above 4 LSB) and kernel-model; then the kernel's mean signed error by position inside an
-overlap-save block and by channel, the two patterns that point at a specific stage.
+--frames is the x86sim input and --tree the tapped copy of the design (add_taps.py, then
+make x86all). Every layer is fed the kernels' own input, so its error does not include the
+layers before it. Three outputs are compared per layer, after bias and ReLU:
+  exact   direct convolution with the rounding of the hardware
+  model   the fixed-point FFT path of quant_eval with the shifts of the hardware
+  kernel  the x86sim tap
+It reports the errors of kernel and model against exact, and the mean error of the kernel
+by position in a block and by channel.
 """
 import argparse, glob, math, os, re, sys
 import numpy as np, h5py
@@ -35,7 +31,7 @@ ap.add_argument("--headroom", type=int, default=0)
 ap.add_argument("--nfft-layer", action="append", default=[])
 a = ap.parse_args()
 
-# ---- model plan (weights, ACT, biases) exactly as quant_eval builds it
+# Model plan (weights, shifts, biases), as quant_eval builds it
 model, arch, stages, dense = Q.load_run(a.run)
 with h5py.File(a.calib, "r") as f:
     Xc = f["X"][:].astype(np.float64)
@@ -43,7 +39,7 @@ nfl = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.nfft_layer}
 sc_in, plan, dplan = Q.calibrate(stages, dense, Xc, a.nfft, a.headroom, nfl)
 convs = [p for p in plan if p["kind"] == "conv"]
 
-# ---- hardware constants and output chunking from the tree
+# Hardware constants and output chunking, from the tree
 g = open(os.path.join(a.tree, "radioml_top_graph.h")).read()
 chunks = {int(m.group(6)): int(m.group(5)) for m in re.finditer(
     r"fft_save_regroup_graph<\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*\w+\s*,\s*(\d+)\s*,\s*(\d+)[^>]*>\s*sav_w(\d+)", g)}
@@ -76,7 +72,7 @@ for p in convs:
     n = int(p["name"][1:])
     tap = os.path.join(a.tree, "x86simulator_output", "data", f"tap_w{n}.txt")
     if not os.path.exists(tap):
-        print(f"w{n}: no {tap} -- stop"); break
+        print(f"w{n}: no {tap}, stopping"); break
     sh = dict(p["fft"])
     hw = hw_shifts(n)
     diff = {k: (sh.get(k), v) for k, v in hw.items() if sh.get(k) != v}
@@ -89,7 +85,7 @@ for p in convs:
     nch = chunks.get(n)
     v = load_vals(tap)
     if nch is None or v.size < N * T * Cout:
-        print(f"w{n}: tap has {v.size} values, need {N*T*Cout} (chunks {nch}) -- stop"); break
+        print(f"w{n}: tap has {v.size} values, need {N*T*Cout} (chunks {nch}), stopping"); break
     kern = v[: N * T * Cout].reshape(N, nch, Cout, T // nch).transpose(0, 2, 1, 3).reshape(N, Cout, T).transpose(0, 2, 1)
 
     exact = np.maximum(Q.sat(Q.rshift_sym(Q.conv_acc(cur, p["w_q"]), p["ACT"]) + p["b_q"]), 0)

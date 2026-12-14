@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """
-pins_from_build.py -- pin every kernel to the core it had in an earlier, successful build.
+Pin every kernel to the core it had in an earlier, successful build.
 
     python3 pins_from_build.py <simulation build>/Work/reports/radioml_top_app_aie_mapped.aiecst \
             pins_f24_fft_sim.aiecst
 
-Only kernel-to-core assignments are kept: buffers, PLIO/GMIO ports and routes are left to
-the compiler. Use it when a graph that placed for simulation (PLIO) fails global placement
-in its hardware (GMIO) variant: the kernels and their names are identical, only the I/O
-differs, so the hardware build lands on the same cores as the design that was measured.
+Only the kernel-to-core assignments are kept. Use it when a graph that placed for simulation
+(PLIO) fails global placement with GMIO ports: the kernels are the same.
 """
 import json, sys
 

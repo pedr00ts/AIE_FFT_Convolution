@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-gen_direct_graph.py -- the direct-convolution design of a trained network (networks/<name>/arch.json):
-radioml_top_graph.h and radioml_top_app.cpp.
+Write the direct-convolution design of a trained network: radioml_top_graph.h and
+radioml_top_app.cpp.
 
-Run it in the design directory after gen_vectors.py, which writes the per-instance weights:
+Run it in the design folder after gen_vectors.py, which writes the weights of each instance:
 
     GV_SUBSET=$RADIOML_DATA/calib.hdf5 python3 generate/gen_vectors.py --run networks/C4-24 \
         --instances '{"w1":2,"w3":24,"w5":12,"w7":6}'
@@ -11,21 +11,12 @@ Run it in the design directory after gen_vectors.py, which writes the per-instan
         --instances '{"w1":2,"w3":24,"w5":12,"w7":6}' --concat nway --max-fanin 6 \
         --double-buffer --exact-edges --out .
 
-Wiring:
-  * a layer divided into n instances receives its input by stream multicast (FIFO depth 512),
-    and its output is joined by concatenation kernels; a single instance is fed a buffer with
-    no FIFO
-  * instances divide the output channels contiguously, as gen_vectors.py cuts the weights
-  * every pool is max_pool1d_graph_template<N, channels[, firings]>; a stage whose kernel size is 0 in
-    arch.json keeps only its pool
-  * convolution layers split the signal so that each firing holds 128 samples
-Instance counts may be any divisor of the channel count. The outputs are joined by:
-  * a power of two  -> a binary tree of 2-way concat_template kernels (--concat nway overrides)
-  * any other count -> concat_nway kernels of at most --max-fanin inputs, in as many levels as
-                       needed, since a tile accepts at most 8 incoming DMA channels
---exact-edges replaces the kernels of every layer fired more than once per inference by their
-exact-edge versions, fed by a framer that gives each firing the samples on either side of it,
-so that the firings together compute the convolution of the whole frame.
+A layer divided into n instances receives its input by stream multicast and joins their
+outputs with concat kernels: a binary tree of 2-way concat_template kernels for a power of
+two (unless --concat nway), otherwise concat_nway kernels of at most --max-fanin inputs. The
+instances divide the output channels contiguously, and each firing holds 128 samples. A
+stage with kernel size 0 in arch.json keeps only its pool. --exact-edges uses the exact-edge
+kernels, fed by framers, in every layer fired more than once per inference.
 """
 import argparse, json, math, os, re, sys
 
@@ -37,7 +28,7 @@ ap.add_argument("--iterations", type=int, default=16)
 ap.add_argument("--max-fanin", type=int, default=8,
                 help="most inputs any n-way merge takes (2..8); lower values ease placement")
 ap.add_argument("--double-buffer", action="store_true",
-                help="double-buffer the conv layers' data windows (needs the updated conv1d_graph_template.h)")
+                help="double-buffer the data buffers of the convolution layers")
 ap.add_argument("--concat", choices=("auto", "nway"), default="auto",
                 help="auto: binary trees for power-of-two counts, n-way otherwise; nway: n-way everywhere")
 ap.add_argument("--exact-edges", action="store_true",
@@ -53,8 +44,7 @@ arch = json.load(open(os.path.join(a.run, "arch.json")))
 F, KS = arch["filters"], arch["kernels"]
 INST = json.loads(a.instances)
 convs = [(s, f"w{2*s+1}") for s, k in enumerate(KS) if k]
-# The weight shards in data/ must have been cut for this division (gen_vectors.py writes
-# data/instances.json); otherwise the app would load files of the wrong length.
+# The weights in data/ must have been cut for this division (data/instances.json).
 _ij = os.path.join(a.out, "data", "instances.json")
 if os.path.exists(_ij):
     _have = json.load(open(_ij)); _want = {nm: INST.get(nm, 1) for _, nm in convs}
@@ -64,7 +54,7 @@ if os.path.exists(_ij):
 for s, nm in convs:
     n = INST.get(nm, 1)
     if F % n:
-        sys.exit(f"{nm}: {n} instances -- must divide {F}")
+        sys.exit(f"{nm}: {n} instances: must divide {F}")
     if n > 8 and not any(n % g == 0 and n // g <= 8 and g <= 8 for g in range(2, 9)):
         sys.exit(f"{nm}: {n} instances cannot be grouped into <= 8-input concats")
     if KS[s] % 2 == 0 or KS[s] > 31:
@@ -92,13 +82,9 @@ def pool_decl(N, C, name):
     ns = pool_nsplit(N, C)
     return f"max_pool1d_graph_template<{N}, {C}" + (f", {ns}" if ns != mem else "") + f"> {name};"
 
-# LAYOUT CONTRACT between a pool and the conv after it. conv1d_template, for layers of 128+
-# samples, reads each firing's input as TWO consecutive pool outputs of NSAMP_S/2 = 64
-# samples per channel ([C][64] then [C][64] -- its s0/s1 sources). So the pool feeding such a
-# layer must fire exactly NSAMP/128 times per inference. The pool picks its split from its
-# memory budget; at 32 and 24 channels that agrees with this contract, below 24 it gives fewer
-# firings (w2 would emit [C][128] per firing and w3 would silently read scrambled channels), so
-# pool_nsplit() raises the split to the contract's and the pool takes it as a template argument.
+# A convolution of 128 or more samples reads each firing's input as two pool outputs of 64
+# samples per channel, so the pool before it must fire NSAMP/128 times. Below 24 channels the
+# memory budget of the pool gives fewer firings, and pool_nsplit() raises the split.
 for s in range(1, 7):
     if KS[s] and L(s) >= 128:
         ps = pool_nsplit(L(s - 1), F)                 # pool at the end of stage s-1
@@ -112,7 +98,7 @@ def exact_edges(g):
     """Convert the direct graph to exact edges. The first layer and every later layer fired
     more than once per inference get the _xe kernels and a framer between them and their
     input; a layer fired once per inference sees the whole frame and keeps its kernels."""
-    # ---- w1 -------------------------------------------------------------------------------
+    # w1
     m1 = re.findall(r"conv1d_w1_graph<(\d+),\s*\d+,\s*(\d+),\s*\d+,\s*(\d+),[^>]*>\s+(layer_w1_\d+);", g)
     if not m1: raise SystemExit("no conv1d_w1_graph layer found")
     NS1, SP1 = m1[0][0], m1[0][2]
@@ -128,7 +114,7 @@ def exact_edges(g):
         g = g.replace("    " + ln.strip() + "\n", "", 1)
     members = [f"  framer_w1_graph<{NS1}, {SP1}> fr_w1;"]
 
-    # ---- later conv layers ----------------------------------------------------------------
+    # Later convolution layers
     lay = re.findall(r"conv1d_graph_template<(\d+),\s*(\d+),\s*\d+,\s*(\d+),\s*(\d+),[^>]*>\s+(layer_(w\d+)_\d+);", g)
     by = {}
     for NS, C, K, SP, inst, nm in lay:
@@ -158,15 +144,15 @@ def exact_edges(g):
                      f'"fr_{nm}: block length must equal one {pool} firing");\n    '
                      f"connect<stream>({pool}.data_o, fr_{nm}.data_i);\n    ") + g[i:]
 
-    # ---- members, includes, header comment -----------------------------------------------
+    # Members, includes and header comment
     anchor = "\n  radioml_top_graph( void ) {"
     if anchor not in g: raise SystemExit("graph constructor not found")
-    g = g.replace(anchor, "\n  // ---- exact-edge framers (xe) ----\n" + "\n".join(members) + "\n" + anchor, 1)
+    g = g.replace(anchor, "\n  // Exact-edge framers\n" + "\n".join(members) + "\n" + anchor, 1)
     inc = '#include "conv1d_graph_template.h"\n'
     if inc not in g: raise SystemExit("include of conv1d_graph_template.h not found")
     g = g.replace(inc, inc + '#include "conv1d_w1_xe_graph.h"\n#include "conv1d_xe_graph_template.h"\n'
                              '#include "overlap_framer_graph.h"\n', 1)
-    g = re.sub(r"(// radioml_top_graph\.h -- [^\n]*DIRECT convolution)", r"\1, EXACT firing edges (xe)", g, count=1)
+    g = re.sub(r"(direct convolution)\.", r"\1 with exact firing edges.", g, count=1)
 
     return g
 
@@ -248,7 +234,7 @@ for s in range(7):
             bind.append(f"    connect<parameter>(weights_{nm}_{i}, layer_{nm}_{i}.weights); "
                         f"connect<parameter>(biases_{nm}_{i}, layer_{nm}_{i}.biases);")
         port_in = "data_iq" if s == 0 else "data_i"
-        body.append(f"\n    // ---- {nm}: {n} instance(s) of {oc} output channels, {ns} firing(s) per inference")
+        body.append(f"\n    // {nm}: {n} instance(s) of {oc} output channels, {ns} firing(s) per inference")
         for i in range(n):
             if s == 0:
                 body.append(f"    connect<>({prev}, layer_{nm}_{i}.{port_in});")
@@ -259,7 +245,7 @@ for s in range(7):
                 body.append(f"    connect<> net_{nm}_in_{i} ({prev}, layer_{nm}_{i}.{port_in});   // window: no FIFO")
         per = oc * (L(s) // ns)
         prev = tree(nm, n, per, ns)
-    # pooling (always)
+    # Pool
     pl = f"w{2*s+2}"
     inst.append("  " + pool_decl(L(s), F, f"layer_{pl}_0"))
     body.append(f"    connect<> net_{pl}_in ({prev}, layer_{pl}_0.data_i);"
@@ -267,7 +253,7 @@ for s in range(7):
     prev = f"layer_{pl}_0.data_o"
 
 FLAT = F * 8
-body.append(f"\n    // ---- dense head: flatten {F} channels x 8 = {FLAT}")
+body.append(f"\n    // Dense head: flatten {F} channels x 8 = {FLAT}")
 body.append(f"    connect<> net_w16_in ({prev}, layer_w16_0.data_i);")
 body.append("    connect<> net_w17_in (layer_w16_0.data_o, layer_w17_0.data_i);")
 body.append("    connect<> net_w18_in (layer_w17_0.data_o, layer_w18_0.data_i);")
@@ -318,10 +304,9 @@ rtp_load("weights_w18", "biases_w18", "layer_w18_0", "w18_weights-rtp.txt", "w18
 
 tag = os.path.basename(a.run.rstrip("/"))
 cfg = ", ".join(f"{nm}={INST.get(nm, 1)}" for _, nm in convs)
-graph = f"""// radioml_top_graph.h -- {tag}: {F} filters, conv stages {[nm for _, nm in convs]}, DIRECT convolution
-// GENERATED by gen_direct_graph.py from {tag}/arch.json. Instances: {cfg}.
-// Pool-only stages carry no convolution. dense_w16 takes {FLAT} inputs (local header copy
-// written by gen_vectors.py).
+graph = f"""// {tag}: {F} filters, convolution stages {[nm for _, nm in convs]}, direct convolution.
+// Generated by gen_direct_graph.py from {tag}/arch.json. Instances: {cfg}.
+// dense_w16 takes {FLAT} inputs.
 #pragma once
 
 #include <adf.h>
@@ -342,21 +327,21 @@ public:
   port<input>  data_iq;
   port<output> data_o;
 
-  // ---- RTP ports -----------------------------------------------------
+  // RTP ports
 {chr(10).join(rtp)}
 
-  // ---- layers ----------------------------------------------------------
+  // Layers
 {chr(10).join(inst)}
 
   radioml_top_graph( void ) {{
 {chr(10).join(body)}
 
-    // ---- RTP bindings ----------------------------------------------
+    // RTP bindings
 {chr(10).join(bind)}
   }}
 }};
 """
-app = f"""// radioml_top_app.cpp -- {tag}, direct convolution. GENERATED by gen_direct_graph.py.
+app = f"""// {tag}, direct convolution. Generated by gen_direct_graph.py.
 {"#define USE_PLIO 1" + chr(10) if a.io == "plio" else ""}#include <string>
 #include <cstdint>
 #include <fstream>

@@ -1,6 +1,5 @@
-// conv1d_template.h -- convolution layer after w1, for layers fired once per inference (the
-// right edge of each firing is padded with zeros; conv1d_template_xe pads it with the
-// samples of the next firing). Odd kernel sizes up to 15.
+// Convolution layer after w1, for odd kernel sizes up to 15.
+// The right edge of each firing is zero-padded; conv1d_template_xe uses the next firing instead.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

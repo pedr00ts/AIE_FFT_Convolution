@@ -1,32 +1,18 @@
 #!/usr/bin/env python3
 """
-compare_radioml_top.py -- AIE network output against three references.
+Network output of a design against three references.
 
     python3 ../../../analysis/compare_radioml_top.py              # x86sim, direct design
     python3 ../../../analysis/compare_radioml_top.py --got aiesimulator_output/data/data_o.txt
     python3 ../../../analysis/compare_radioml_top.py --impl fft   # FFT design
 
-Run in a design folder (make x86all runs it).
-
-References, from tightest to loosest:
-  1. the numpy int16 model of the SAME implementation (data/pred_direct.txt or
-     pred_fft.txt, written by gen_vectors.py). The AIE output should agree with it
-     almost exactly: the only intended difference is that the dense layers read lookup tables
-     where the model evaluates them in floating point, which can flip an occasional
-     borderline frame. Anything more points at wiring, layout or RTPs.
-  2. the float model (golden data/data_o.txt). The int16 network itself differs from float
-     on some frames (gen_vectors.py prints how many), so this is looser.
-  3. the true labels of the calibration frames (via data/calib.json). A sanity check only:
-     these frames span every SNR, including -20 dB where even float is at chance.
-
-The numpy FFT model is close to DSPLib but not bit-exact (rounding inside the transforms
-differs), and at negative SNR the network is near chance, so tiny differences flip frames
-there. Agreement is therefore reported for SNR >= 0 dB separately: that is the number that
-should be ~100%. Mismatches are judged borderline by the FLOAT model's top-1/top-2 margin.
-
-ARGMAX agreement is the metric that matters. Element-wise equality against the float
-golden is reported too but is not a gate: softmax amplifies small logit differences
-without changing the prediction.
+Run it in a design folder (make x86all does). The references, from closest to loosest:
+  1. the integer model of the same implementation (data/pred_direct.txt or pred_fft.txt),
+     which should agree almost exactly: only the table-based dense layers differ
+  2. the float model (data/data_o.txt)
+  3. the labels of the calibration frames (data/calib.json)
+The metric is the agreement of the predicted classes, also for SNR >= 0 dB alone, since
+frames near chance at low SNR flip on small differences.
 """
 import argparse, json, os, re
 import numpy as np
@@ -92,7 +78,7 @@ if os.path.exists(cal):
         print(f"  int16 model     {np.sum(pm == y):>4d}/{n}   SNR >= 0 dB: {np.sum((pm == y) & hi)}/{hi.sum()}")
 
 elem = G == X
-print(f"\nelements equal to the float golden: {elem.sum()}/{elem.size} ({100*elem.mean():.1f}%) -- not a gate")
+print(f"\nelements equal to the float golden: {elem.sum()}/{elem.size} ({100*elem.mean():.1f}%), not a gate")
 sat_g = ((G == 32767).sum(1) == 1).sum(); sat_x = ((X == 32767).sum(1) == 1).sum()
 print(f"fully-saturated rows: golden {sat_g}/{n}, output {sat_x}/{n}")
 
@@ -110,6 +96,6 @@ if m_model is not None and not m_model.all():
     bad_hi = [int(i) for i in bad if z is not None and z[i] >= 0 and
               (np.sort(G[i])[-1] - np.sort(G[i])[-2]) >= 0.3 * max(np.sort(G[i])[-1], 1)]
     if bad_hi:
-        print(f"  CONFIDENT frames at SNR >= 0 disagree: {bad_hi} -- check wiring, layouts and RTP loading")
+        print(f"  confident frames at SNR >= 0 disagree: {bad_hi}; check the wiring, layouts and RTP loading")
 elif m_model is not None:
     print("\nevery frame agrees with the int16 model")

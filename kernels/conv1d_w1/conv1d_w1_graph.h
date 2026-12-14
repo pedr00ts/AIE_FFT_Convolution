@@ -1,4 +1,4 @@
-// conv1d_w1_graph.h -- graph of the first convolution layer.
+// Graph of the first convolution layer.
 #pragma once
 
 #include <adf.h>
@@ -15,7 +15,7 @@ public:
   port<direction::in> biases;
   port<output>        data_o;
 
-  // sizes of the RTP arrays, for the application and the host
+  // Sizes of the RTP arrays, for the application and the host
   static constexpr unsigned NUM_WEIGHTS = NWEIGHTS; 
   static constexpr unsigned NUM_BIASES  = NNODES;
   static constexpr unsigned INPUT_SIZE  = NSAMP / NSPLIT;  

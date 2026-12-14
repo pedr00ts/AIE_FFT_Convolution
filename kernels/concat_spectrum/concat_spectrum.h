@@ -1,33 +1,10 @@
-// concat_spectrum.h -- re-assemble one block's full spectrum from the frontend shards.
-//
-// The frontend is split over INPUT channels because a whole layer input does not fit a
-// tile. But the pointwise stage needs every input channel's spectrum at every bin:
-//
-//     Y[o][k] = sum_c X[c][k] * H[o][c][k]
-//
-// That channel sum is convolution itself, not an artifact of the transform -- the direct
-// kernel reads all input channels too. So the shards have to be re-joined, and this kernel
-// does it one BLOCK at a time rather than one inference at a time, which keeps the
-// buffers small:
-//
-//     repetition_count = NBLOCKS
-//     in  : NWAY x (CH * NFFT)  cint16   (one block, from each frontend shard)
-//     out : STREAM of (NWAY*CH) * NFFT cint16 (one block, all input channels)
-//
-// THE OUTPUT IS A STREAM, NOT A WINDOW. Every output shard needs this same spectrum, and
-// a window broadcast makes ADF place all 16 consumers adjacent to this kernel's memory
-// group -- which is what defeated global placement once both FFT layers were present. A
-// stream multicast routes through the switch network and imposes no adjacency; the direct
-// network already fans out 16 ways that way. The consumer is fft_pointwise_s, which
-// accumulates channel by channel as the spectrum arrives rather than indexing into it.
-//
-// NWAY = 2, 3 OR 4 (specialised below). ADF needs a fixed run() parameter list, so each
-// shard count has its own specialisation; all share one copy routine. With 24 filters, w3
-// takes 3 frontends and w5 takes 2.
-//
-// For w3 with 3 shards of 8 channels: 3 x 2 KB in, 6 KB out, one firing per block.
-// Shard s holds channels s*CH..s*CH+CH-1 and they are concatenated in order, so the
-// result is in ascending channel order and H needs no permutation.
+// Joins the spectra of one block from the frontend shards into one stream.
+// The pointwise stage needs every input channel at every bin, so the shards are joined block
+// by block. The output is a stream: a buffer read by every pointwise shard would force them
+// all next to this kernel and fail placement.
+//   in : NWAY x (CH * NFFT) cint16, one block from each shard
+//   out: stream of NWAY * CH * NFFT cint16, channels in ascending order
+// NWAY = 2, 3 or 4, one specialisation each, as ADF needs a fixed run() parameter list.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

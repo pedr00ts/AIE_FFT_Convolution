@@ -1,13 +1,11 @@
-// test_graph.h -- unit test of the kernels the latency-reduced full-FFT designs add
-// (fft-full-s1024, fft-full-s512), each on its own PLIO ports, so that the x86 and AI Engine
-// simulations can be compared with each other and with exact expected values (compare.py):
-//   y4a..y4d  a chain of three pointwise kernels for 4 output channels ending in
-//             fft_pw_cascade_last4, one output channel per port
-//   yv0, yv1  fft_frontend_w1_chv, 1,024 samples, K = 7, NFFT = 2,048, channel I and Q
-//   yv31      fft_frontend_w1_chv, K = 31 (the largest skew), channel Q
-//   ys1       fft_frontend_w1_ch (the scalar version) on the same input, channel Q, K = 7
-//   yi        DSP Library inverse FFT taking 4 blocks of 256 per firing, the one window of the
-//             new designs not yet checked in designs/test/fft_windows (x86 against aiesim)
+// Unit test of the kernels added by the latency-reduced full-length FFT designs, each on its
+// own PLIO ports, to compare the x86 and AI Engine simulations with each other and with exact
+// values (compare.py):
+//   y4a..y4d  a chain of three pointwise kernels ending in fft_pw_cascade_last4
+//   yv0, yv1  fft_frontend_w1_chv, 1,024 samples, K = 7, NFFT = 2,048, channels I and Q
+//   yv31      fft_frontend_w1_chv, K = 31, channel Q
+//   ys1       fft_frontend_w1_ch on the same input, channel Q, K = 7
+//   yi        DSP Library inverse FFT, 4 blocks of 256 per firing (x86 against aiesim)
 #pragma once
 #include <adf.h>
 #include "fft_ifft_dit_1ch_graph.hpp"

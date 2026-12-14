@@ -1,12 +1,5 @@
-// conv1d_template_xe.h -- convolution layer after w1 with EXACT firing edges (xe), for odd
-// kernel sizes up to 31.
-//
-// This copy serves C3-24-K31: the design directory comes first in the include path, so it
-// replaces the shared kernel for this design only. It takes odd K up to 31 and computes
-// as the shared kernel for K <= 15.
-//
-// The input of a firing carries IN_CHANNELS x 16 right-context samples after the payload,
-// written by framer_blk; see kernels/conv1d_template_xe/conv1d_template_xe.h.
+// Convolution layer after w1 with exact firing edges (xe), for odd kernel sizes up to 31.
+// This design's copy of the shared kernel; see kernels/conv1d_template_xe/conv1d_template_xe.h.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

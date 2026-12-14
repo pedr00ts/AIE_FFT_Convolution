@@ -9,13 +9,13 @@ void fft_pointwise_s<IN_CH,OUT_CH,NFFT,NBLOCKS,SHIFT_MUL>::run(
 {
     aie::set_rounding(aie::rounding_mode::symmetric_inf);   // round half away from zero, as the model
 
-    // accumulators persist across the channel sum; the spectrum does not
+    // Accumulators persist across the sum over channels
     aie::accum<cacc48, V> acc[OUT_CH * KB];
     for (unsigned i = 0; i < OUT_CH * KB; i++)
         acc[i] = aie::zeros<cacc48, V>();
 
     for (unsigned c = 0; c < IN_CH; c++) {
-        // one channel's spectrum: NFFT cint16, read once and reused across all outputs
+        // One channel's spectrum (NFFT cint16), read once and used for every output
         aie::vector<cint16, V> xv[KB];
         for (unsigned j = 0; j < KB; j++)
             xv[j] = readincr_v<V>(in_spectra);

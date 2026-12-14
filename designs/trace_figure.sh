@@ -1,30 +1,22 @@
 #!/usr/bin/env bash
-# trace_figure.sh -- kernel-state timelines of a few inferences, for slide figures like thesis
-# Figure 4.9: each design is rebuilt to run ITER inferences (default 4, as Figure 4.9), simulated
-# with a VCD dump to the end of the run, and every kernel's states (running / lock wait /
-# stream wait / memory stall) written per BIN microseconds (default 0.1).
+# Kernel-state timelines of a few inferences: each design is rebuilt to run ITER inferences
+# (default 4), simulated with a VCD dump, and the state of every kernel (running, lock wait,
+# stream wait, memory stall) written per BIN microseconds (default 0.1).
 #
 #   cd designs
-#   ./trace_figure.sh C3-8/direct C3-8/fft-async C3-8/fft-full-s1024
+#   ./trace_figure.sh C3-8/direct C3-8/fft-async C3-8/fft-full
 #
-# Per design D, in a sibling folder D-trace<ITER> (made once, its files refreshed each run):
-#   1. the Makefile and aie.cfg of D, with the graph generator's --iterations set to ITER
-#   2. make gen (needs RADIOML_DATA), then the simulation compile (make aiecom), with D's own
-#      simulation placement (D/placement_sim.aiecst, else D/Work/temp/..._mapped.aiecst) when it
-#      has one: the graph
-#      is the same apart from the iteration count, so the placement fits and the compiler does not
-#      have to place a design it once failed to place
-#   3. aiesimulator with a VCD dump (trace.vcd), stopped at US microseconds if still running
-#   4. vcd_tiles.py gantt over every kernel (analysis/trace_tiles.py names the tiles)
-# D itself is not touched. Results: <copy>/trace_gantt.txt and logs, packed into OUT
-# (default ~/mega/figure_traces.tgz). Delete each copy's trace.vcd (GBs) once the figure is made.
+# Each design D is copied to D-trace<ITER> with the generator's --iterations set to ITER, then:
+# make gen, the simulation compile with D's own placement, aiesimulator with a VCD dump
+# (stopped at US microseconds) and vcd_tiles.py gantt over every kernel (analysis/trace_tiles.py
+# names the tiles). The results go to OUT. Delete each copy's trace.vcd (several GB) afterwards.
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
 TOOLS=${TOOLS:-$HOME/dissertacao/Radio-ML/Tutorial}
 ITER=${ITER:-4}
 US=${US:-600}
 BIN=${BIN:-0.1}
-OUT=${OUT:-$HOME/mega/figure_traces.tgz}
+OUT=${OUT:-figure_traces.tgz}
 [ -f "$TOOLS/vcd_tiles.py" ] || { echo "no $TOOLS/vcd_tiles.py: set TOOLS"; exit 1; }
 [ -n "$RADIOML_DATA" ] || { echo "set RADIOML_DATA (make gen needs calib.hdf5)"; exit 1; }
 files=()
@@ -36,8 +28,8 @@ for d in "$@"; do
   cp "$d/aie.cfg" "$t/"
   sed -E "s/--iterations [0-9]+/--iterations $ITER/" "$d/Makefile" > "$t/Makefile"
   grep -q -- "--iterations $ITER" "$t/Makefile" || { echo "    no --iterations in $d/Makefile"; continue; }
-  # D's simulation placement: placement_sim.aiecst (kept by board_build.sh before a board
-  # compile), else Work/temp's mapped placement; a board (GMIO) one loses its port locations
+  # D's simulation placement: placement_sim.aiecst (kept by board_build.sh), else the one in
+  # Work/temp; a board (GMIO) placement loses its port locations
   pins=""; src=""
   if [ -f "$d/placement_sim.aiecst" ]; then src="$d/placement_sim.aiecst"
   elif [ -f "$d/Work/temp/radioml_top_app_aie_mapped.aiecst" ]; then src="$d/Work/temp/radioml_top_app_aie_mapped.aiecst"; fi

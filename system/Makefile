@@ -1,4 +1,4 @@
-# Makefile -- the SD card image of one design for the VCK190, after its board compile.
+# SD card image of one design for the VCK190, after its board compile.
 #
 #   cd designs/C4-24/direct && make hw          # libadf.a with GMIO ports
 #   cd ../../../system
@@ -6,24 +6,20 @@
 #   make hosts  DESIGN=C4-24/direct XRT_INCLUDE=<XRT checkout>/src/runtime_src/core/include
 #   make sd     DESIGN=C4-24/direct
 #
-#   make frames     copy the input frames into the design: data/data_iq_board.txt (1,248)
-#                   and full/data_iq_board.txt (12,480), from the folders FRAMES and
-#                   FULL_FRAMES written by analysis/board_eval.py make
-#   make host-src   rewrite the five host programs of the design (designs/<design>/host/)
-#                   from its compiled graph; generate/gen_host.py checks every RTP port
-#                   against Work/ps/c_rts/aie_control_xrt.cpp
+#   make frames     copy the frames of analysis/board_eval.py into the design: data/ (1,248)
+#                   and full/ (12,480)
+#   make host-src   rewrite the five host programs of the design with generate/gen_host.py
 #   make hosts      cross-compile them (host.mk)
-#   make sd         link libadf.a to the platform and package the SD card image, with the
-#                   programs, data/ and full/: build/<design>/sd_card/sd_card.img
+#   make sd         link libadf.a to the platform and package the programs, data/ and full/
+#                   into build/<design>/sd_card/sd_card.img
 #
 # On the board, as root, in the FAT partition of the card (mount /dev/mmcblk0p1 /mnt):
 #   export XCL_EMULATION_MODE=hw
 #   ./tput.exe dut.xclbin
 #
 # Needs Vitis 2024.2, the VCK190 base platform (PLATFORM_REPO_PATHS) and the Versal common
-# image 2024.2 with its SDK installed (YOCTO_ARTIFACTS: the folder holding
-# xilinx-versal-common-v2024.2/ and sdk/), in a shell that sources the SDK environment
-# (sdk/environment-setup-*) first and Vitis after it.
+# image 2024.2 with its SDK (YOCTO_ARTIFACTS: the folder holding xilinx-versal-common-v2024.2/
+# and sdk/), in a shell that sources sdk/environment-setup-* first and Vitis after it.
 
 SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c

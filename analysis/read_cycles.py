@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""
-read_cycles.py -- per-function cycle counts from aiesimulator --profile output.
-
-Schema (Vitis 2024.2 profile_funct_<n>_<m>.xml):
-    <profile>
-      <total_cycle_count>        core cycles, whole run
-      <total_instruction_count>  instructions retired
-      <function>
-        <function_name>                       top-level entry (_main_init)
-        <function_time><total_cycle_count>    self
-        <function_and_descendants_time><total_cycle_count>  cumulative
-        <callee>
-          <mangled_function_name>
-          <function_time><cycle_count>                       self
-          <function_and_descendants_time><cycle_count>       cumulative
-"""
+"""Cycle counts per function from aiesimulator --profile output (profile_funct_<n>_<m>.xml)."""
 import glob, sys, xml.etree.ElementTree as ET
 
 def txt(node, *path):
@@ -25,7 +10,7 @@ def txt(node, *path):
 
 files = sorted(glob.glob("aiesimulator_output/profile_funct_*.xml"))
 if not files:
-    sys.exit("no aiesimulator_output/profile_funct_*.xml -- run 'make profile' first")
+    sys.exit("no aiesimulator_output/profile_funct_*.xml: run 'make profile' first")
 
 grand = 0
 for f in files:

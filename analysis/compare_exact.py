@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""compare_exact.py -- exact equality of two network outputs (sync build vs async build).
+"""
+Exact equality of two network outputs, such as a sync and an async build.
 
     python3 compare_exact.py SYNC_data_o.txt ASYNC_data_o.txt [--per 24]
 
-Reads every value in both files (T and TLAST lines skipped), splits them into inferences of
---per values (24 class outputs for the RadioML networks) and reports how many inferences
-differ. The async kernels change only buffer handling, so the gate is: same length and
-0 differing inferences. With aiesimulator outputs it also prints the first-output time and
-the mean interval of each file.
+Splits both files into inferences of --per values and counts the inferences that differ. With
+aiesimulator outputs it also prints the time of the first output and the mean interval.
 """
 import argparse, re
 import numpy as np

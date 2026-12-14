@@ -1,7 +1,6 @@
 #include "concat_spectrum.h"
 
-// Pure movement: aligned vector loads from each shard's window, written straight to the
-// stream in shard order, so channels come out ascending and H needs no permutation.
+// Aligned vector copies from each shard, in shard order, so channels come out ascending.
 template<unsigned SEG>
 static inline void cs_copy(const cint16* __restrict s, output_stream<cint16>* __restrict o)
 {

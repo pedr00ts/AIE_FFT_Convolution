@@ -1,7 +1,7 @@
 #include "fft_pw_cascade.h"
 
-// Kernel-side only: the graph compiler also reads the header, without the cascade API.
-// one 8-lane accumulator over the cascade, in CL-lane transfers
+// Kernel code only: the graph compiler also reads the header, without the cascade API.
+// One 8-lane accumulator over the cascade, in CL-lane transfers.
 template<unsigned CL>
 inline void pw_cas_write(output_cascade<cacc48>* __restrict c, const aie::accum<cacc48, 8>& a)
 {
@@ -98,7 +98,7 @@ void fft_pw_cascade_last2<NFFT, OG, SHIFT_MUL, CL, SAT>::run(input_buffer<cint16
         chess_prepare_for_pipelining
     {
         const aie::vector<cint16, V> xv = aie::load_v<V>(X + j);
-        // same cascade order as every kernel of the chain: per vector of bins, outputs 0..OG-1
+        // Same order in every kernel of the chain: per vector of bins, outputs 0..OG-1
         for (unsigned o = 0; o < HALF; o++) {
             aie::accum<cacc48, V> acc = pw_cas_read<CL>(cin);
             acc = aie::mac(acc, xv, aie::load_v<V>(H + o * NFFT + j));
@@ -130,7 +130,7 @@ void fft_pw_cascade_last4<NFFT, OG, SHIFT_MUL, CL, SAT>::run(input_buffer<cint16
         chess_prepare_for_pipelining
     {
         const aie::vector<cint16, V> xv = aie::load_v<V>(X + j);
-        // same cascade order as every kernel of the chain: per vector of bins, outputs 0..OG-1
+        // Same order in every kernel of the chain: per vector of bins, outputs 0..OG-1
         for (unsigned q = 0; q < 4; q++)
             for (unsigned o = 0; o < Q; o++) {
                 aie::accum<cacc48, V> acc = pw_cas_read<CL>(cin);

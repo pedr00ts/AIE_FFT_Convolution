@@ -1,13 +1,10 @@
 """
-fft_fixed.py -- the fixed-point transforms of the DSP Library FFT, in exact integer arithmetic.
+Fixed-point transforms of the DSP Library FFT (fft_ifft_dit_1ch) in exact integer arithmetic.
 
-The DSPLib FFT (fft_ifft_dit_1ch) works in stages: cint16 twiddles, cint32 data between
-stages, a shift-and-round after every stage's twiddle products, and the TP_SHIFT plus
-saturation in the last stage. fft_fixed emulates that for the details the documentation
-leaves open; analysis/fft_emul.py searched them against the x86 simulation of the kernels,
-and DSPLIB below is the configuration that matched (radix 2, cint32 between stages, rounding
-half away from zero, twiddles 32768*w saturated). quant_eval.py --arith dsplib runs every
-transform of the FFT path through it.
+The library works in stages: cint16 twiddles, cint32 data between stages, a shift and round
+after each stage, and TP_SHIFT with saturation in the last stage. DSPLIB below is the
+configuration that matched the x86 simulation of the kernels (analysis/fft_emul.py).
+quant_eval.py --arith dsplib runs every transform through it.
 """
 import numpy as np
 
@@ -18,7 +15,7 @@ DSPLIB = dict(radix=2, rnd="sym", tw="32768", internal="c32")
 
 
 def srs(v, s, mode):
-    """shift right by s with rounding mode; v int64 array; s >= 0."""
+    """Shift v (int64 array) right by s >= 0 with the given rounding."""
     if s <= 0:
         return v << (-s) if s < 0 else v
     h = np.int64(1) << (s - 1)
@@ -65,13 +62,11 @@ def digit_reverse(N, radix):
 
 
 def fft_fixed(xr, xi, inverse, shift, radix, rnd, tw, internal="c32", lim=I16[1]):
-    """xr, xi int64 (..., N). DIT, natural-order in and out. Stage outputs are
-    srs(a0*2^15 + sum of twiddle products, 15 + s_stage).
-    internal 'c32': cint32 between stages, all of `shift` in the last stage, then saturation
-    to +-lim (the documented DSPLib scheme; lim 32767 for cint16 data, 2^31-1 for cint32).
-    'c16': the shift spread over the stages (1 bit per radix-2 stage, 2 per radix-4 stage, the
-    rest in the last) with cint16 saturation after EVERY stage -- what a cint16-only data path
-    would do."""
+    """
+    xr, xi int64 (..., N); DIT, natural order in and out.
+    internal 'c32': cint32 between stages, the whole shift in the last stage, then saturation
+    to +-lim. 'c16': the shift spread over the stages, with cint16 saturation after each one.
+    """
     left = shift
     tb = 30 if tw == "exact" else 15
     N = xr.shape[-1]
@@ -125,7 +120,7 @@ def fft_fixed(xr, xi, inverse, shift, radix, rnd, tw, internal="c32", lim=I16[1]
 
 
 def float_fft(xr, xi, inverse, shift):
-    """ablation: exact transform, ONE rounding at the end (what quant_eval does by default)."""
+    """Exact transform with one rounding at the end (the default of quant_eval)."""
     z = (np.fft.ifft(xr + 1j * xi, axis=-1) * xr.shape[-1]) if inverse else np.fft.fft(xr + 1j * xi, axis=-1)
     z = z / 2 ** shift
     return sat16(np.round(z.real).astype(np.int64)), sat16(np.round(z.imag).astype(np.int64))

@@ -2,8 +2,7 @@
 // Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
 // SPDX-License-Identifier: MIT
 //
-// Modified for VCK190 (AIE1): int16.
-// Pure node-major flat processing.
+// Modified for the AIE of the VC1902: int16, node-major layout.
 
 #include <adf.h>
 #include <aie_api/aie.hpp>
@@ -25,7 +24,7 @@ void max_pool1d_template<NSAMP,NNODES,NSPLIT>::run(
   auto p_data_i = aie::begin_vector<16>(data_i);
   auto p_data_o = aie::begin_restrict_vector<16>(data_o);
 
-  // Total int16 elements per kernel firing
+  // int16 values per firing
   static constexpr unsigned TOTAL_SAMPLES = (NSAMP / NSPLIT) * NNODES;
   static constexpr unsigned LOOP_ITERS    = TOTAL_SAMPLES / 32;
 
@@ -35,10 +34,10 @@ void max_pool1d_template<NSAMP,NNODES,NSPLIT>::run(
     aie::vector<TT_DATA, 16> v0 = *p_data_i++;
     aie::vector<TT_DATA, 16> v1 = *p_data_i++;
     
-    // Unzip step=1 separates even/odd time samples
+    // Unzip with step 1 separates even and odd samples
     auto [even, odd] = aie::interleave_unzip(v0, v1, 1);
     
-    // Write sequentially to maintain node-major order
+    // Sequential writes keep the node-major order
     *p_data_o++ = aie::max(even, odd);
   }
 }

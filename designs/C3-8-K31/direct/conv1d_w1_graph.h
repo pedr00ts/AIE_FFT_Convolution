@@ -1,5 +1,5 @@
-// conv1d_w1_graph.h -- graph of the first convolution layer. This design keeps a copy so
-// that its #include "conv1d_w1.h" resolves to the K <= 31 header next to it.
+// Graph of the first convolution layer. This design keeps its own copy, so that
+// #include "conv1d_w1.h" finds the K <= 31 header next to it.
 #pragma once
 
 #include <adf.h>
@@ -16,14 +16,13 @@ public:
   port<direction::in> biases;
   port<output>        data_o;
 
-  // Expose these for host applications
+  // Sizes for the host application
   static constexpr unsigned NUM_WEIGHTS = NWEIGHTS; 
   static constexpr unsigned NUM_BIASES  = NNODES;
   static constexpr unsigned INPUT_SIZE  = NSAMP / NSPLIT;  
 
   conv1d_w1_graph( void )
   {
-    // Pass the template parameters directly into the kernel
     kk = kernel::create_object<conv1d_w1<NSAMP, NNODES, KERNEL_SIZE, NWEIGHTS, NSPLIT, ACT_SHIFT, ACT_SHIFT_BIAS>>();
     source(kk) = "conv1d_w1.cpp";
     runtime<ratio>(kk) = 0.9;

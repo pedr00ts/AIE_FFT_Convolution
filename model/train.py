@@ -1,24 +1,22 @@
 """
-train.py -- trains a convolutional modulation classifier on RadioML 2018.01A.
+Train a modulation classifier on RadioML 2018.01A.
 
-The networks keep the structure of the AMD Vitis AIE RadioML tutorial: seven stages of a
-one-dimensional convolution followed by max pooling, then three dense layers. The options
-set the width, the depth and the filter lengths:
+The networks keep the structure of the AMD RadioML reference design: seven stages of a
+one-dimensional convolution and a max pooling, then three dense layers.
 
   --filters F       convolution filters per layer (default 32)
   --dense D         dense hidden units (default 64)
-  --kernels LIST    filter length of each of the 7 stages, comma-separated; odd sizes ('same'
-                    padding). 0 drops that stage's convolution but keeps its pooling, so the
-                    flattened vector, and dense_w16, keep their size.
-  --tag NAME        write models, weights and plots under runs/NAME/
+  --kernels LIST    filter length of each of the 7 stages, odd; 0 drops the convolution of
+                    a stage and keeps its pooling
+  --tag NAME        output folder, runs/NAME/
 
-The networks of Chapter 4:
+The 24-filter networks:
 
     python3 model/train.py --tag C4-24     --filters 24 --kernels 7,7,7,7,0,0,0
     python3 model/train.py --tag C3-24-K15 --filters 24 --kernels 15,15,11,0,0,0,0
     python3 model/train.py --tag C3-24-K31 --filters 24 --kernels 31,31,31,0,0,0,0
 
-The 8-filter networks, narrow enough for every layer to take a single transform:
+The 8-filter networks:
 
     python3 model/train.py --tag C3-8      --filters 8 --kernels 7,7,7,0,0,0,0
     python3 model/train.py --tag C3-8-K15  --filters 8 --kernels 15,15,11,0,0,0,0
@@ -28,20 +26,14 @@ The 8-filter networks, narrow enough for every layer to take a single transform:
     python3 model/train.py --tag C2-8-K31  --filters 8 --kernels 31,31,0,0,0,0,0
     python3 model/train.py --tag C4-8      --filters 8 --kernels 7,7,7,7,0,0,0
 
-networks/<name>/ in this repository holds arch.json, models/best_model.keras and the
-weights/*_f32.npy of each run, the files the rest of the flow reads.
-
-Splits: the 80/20 train/test split is made on the full dataset, so the test frames are those
-of eval.hdf5. --subsample thins only the training set, with a seeded generator, and early
-stopping uses a validation set taken from the training set (--val-frac).
-
-Dataset: set RADIOML_DATA to the folder holding GOLD_XYZ_OSC.0001_1024.hdf5 and
-classes-fixed.json. X (19.5 GB) is never loaded whole: a Keras Sequence streams batches from
-the HDF5 file, while Y and Z (about 240 MB) are loaded.
+The 80/20 train/test split is made on the full dataset, so the frames of eval.hdf5 are never
+trained on. --subsample thins only the training set, and early stopping uses a validation
+set taken from it (--val-frac). RADIOML_DATA names the folder holding
+GOLD_XYZ_OSC.0001_1024.hdf5 and classes-fixed.json; X is streamed from the file in batches.
 
 Outputs, under runs/<tag>/:
   arch.json                     the options above
-  models/best_model.keras       best checkpoint (restored by early stopping)
+  models/best_model.keras       best checkpoint
   models/final_model.keras      model after training
   weights/<layer>_*_f32.npy     float weights and biases
   plots/                        training curves, accuracy against SNR, confusion matrix
@@ -66,9 +58,7 @@ from tensorflow import keras
 from tensorflow.keras.layers import Conv1D, MaxPooling1D, Dense, Flatten
 
 
-# ---------------------------------------------------------------------------
-# 0. Arguments
-# ---------------------------------------------------------------------------
+# Arguments
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--subsample", type=int, default=4096,
@@ -93,9 +83,7 @@ if KERNELS[0] == 0:
 if any(k and k % 2 == 0 for k in KERNELS):
     sys.exit("kernel sizes must be odd, for centred padding")
 
-# ---------------------------------------------------------------------------
-# 0. Paths & directories
-# ---------------------------------------------------------------------------
+# Paths
 
 if "RADIOML_DATA" not in os.environ:
     sys.exit(
@@ -118,9 +106,7 @@ PLOTS   = os.path.join(OUT, "plots")
 for d in (MODELS, WEIGHTS, PLOTS):
     os.makedirs(d, exist_ok=True)
 
-# ---------------------------------------------------------------------------
-# Network architecture constants
-# ---------------------------------------------------------------------------
+# Architecture constants
 
 CONV_FILTERS  = args.filters
 DENSE_HIDDEN  = args.dense
@@ -130,15 +116,10 @@ N_CLASSES     = 24
 # flattened vector is 8 x CONV_FILTERS whichever convolutions are dropped.
 FLATTEN_SIZE  = 8 * CONV_FILTERS
 
-# ---------------------------------------------------------------------------
 # HDF5 streaming generator
-# ---------------------------------------------------------------------------
 
 class RadioMLSequence(keras.utils.Sequence):
-    """
-    Streams (X_batch, Y_batch) directly from the HDF5 file.
-    X is never fully loaded - only one batch at a time lives in RAM.
-    """
+    """Streams (X_batch, Y_batch) from the HDF5 file, one batch in memory at a time."""
 
     def __init__(self, h5_path, indices, Y_full, batch_size, shuffle=True):
         super().__init__()
@@ -183,9 +164,7 @@ def iter_batches(h5_path, indices, Y, Z, batch_size):
             X_batch = fh["X"][idx].astype(np.float32)
             yield X_batch, Y[idx], Z[idx]
 
-# ---------------------------------------------------------------------------
-# 1. Load labels & SNR  (X stays on disk)
-# ---------------------------------------------------------------------------
+# Labels and SNR (X stays on disk)
 
 print("Loading labels and SNR (X stays on disk) ...")
 with h5py.File(H5_FILE, "r") as fh:
@@ -200,9 +179,7 @@ modulation_classes = json.load(open(JSON_FILE, "r"))
 print(f"  Classes ({len(modulation_classes)}): {modulation_classes}")
 print(f"  SNR range: {Z.min():.0f} - {Z.max():.0f} dB")
 
-# ---------------------------------------------------------------------------
-# 1b. Train / test split on the FULL dataset (the split eval.hdf5 holds the test part of)
-# ---------------------------------------------------------------------------
+# Train/test split on the full dataset (eval.hdf5 holds frames of the test part)
 
 all_idx = np.arange(N_total)
 train_full, test_idx = train_test_split(all_idx, test_size=0.2, random_state=42)
@@ -222,14 +199,12 @@ if FRAMES_PER_CLASS_SNR < 4096:
             keep.append(rng.choice(cand, min(per, len(cand)), replace=False))
     train_full = np.sort(np.concatenate(keep))
 
-# validation for early stopping comes from TRAINING frames, never from the test split
+# The validation set for early stopping comes from the training frames
 train_idx, val_idx = train_test_split(train_full, test_size=args.val_frac, random_state=7)
 print(f"  Train: {len(train_idx):,}   Val: {len(val_idx):,}   Test: {len(test_idx):,}")
 np.savez(os.path.join(OUT, "split.npz"), train=train_idx, val=val_idx, test=test_idx)
 
-# ---------------------------------------------------------------------------
-# 2. Plot sample waveforms
-# ---------------------------------------------------------------------------
+# Sample waveforms
 
 snr_max   = Z.max()
 n_classes = len(modulation_classes)
@@ -269,9 +244,7 @@ BATCH_SIZE = 1024
 train_seq = RadioMLSequence(H5_FILE, train_idx, Y, BATCH_SIZE, shuffle=True)
 val_seq   = RadioMLSequence(H5_FILE, val_idx,   Y, BATCH_SIZE, shuffle=False)
 
-# ---------------------------------------------------------------------------
-# 4. Build model
-# ---------------------------------------------------------------------------
+# Model
 
 print(f"\nBuilding model: {CONV_FILTERS} filters, kernels per stage {KERNELS}, "
       f"{DENSE_HIDDEN} dense hidden units")
@@ -306,9 +279,7 @@ model.compile(
 model.summary()
 print(f"  Total parameters: {model.count_params():,}")
 
-# ---------------------------------------------------------------------------
-# 5. Train
-# ---------------------------------------------------------------------------
+# Training
 
 history = model.fit(
     train_seq,
@@ -328,9 +299,7 @@ history = model.fit(
 model.save(f"{MODELS}/final_model.keras")
 print(f"Saved {MODELS}/final_model.keras")
 
-# ---------------------------------------------------------------------------
-# 6. Training curves
-# ---------------------------------------------------------------------------
+# Training curves
 
 epochs_ran = range(1, len(history.history["accuracy"]) + 1)
 
@@ -349,15 +318,11 @@ for (train_key, val_key), title, fname in [
 
 print(f"Saved {PLOTS}/training_accuracy.png  plots/training_loss.png")
 
-# ---------------------------------------------------------------------------
-# 7. SNR accuracy
-# ---------------------------------------------------------------------------
+# Accuracy against SNR
 
 print("\nEvaluating accuracy per SNR ...")
-# iter_batches SORTS each batch's indices (h5py needs sorted reads) and returns the labels
-# and SNRs in that sorted order. Predictions must be paired with THOSE, not with
-# Y[test_idx] / Z[test_idx] in test_idx's shuffled order -- mixing the two compared every
-# prediction with another frame's label and gave a flat, chance-level (1/24) curve.
+# iter_batches sorts the indices of each batch (h5py needs sorted reads) and returns the
+# labels and SNRs in that order, so the predictions are paired with those.
 pred_l, true_l, z_l = [], [], []
 for X_batch, Y_batch, Z_batch in iter_batches(H5_FILE, test_idx, Y, Z, BATCH_SIZE):
     pred_l.append(np.argmax(model.predict(X_batch, verbose=0), axis=1))
@@ -382,9 +347,7 @@ plt.ylim(0, 1); plt.grid(True); plt.tight_layout()
 plt.savefig(f"{PLOTS}/SNR_Accuracy.png", dpi=120); plt.close()
 print(f"Saved {PLOTS}/SNR_Accuracy.png")
 
-# ---------------------------------------------------------------------------
-# 8. Confusion matrix  (SNR >= 0 dB)
-# ---------------------------------------------------------------------------
+# Confusion matrix (SNR >= 0 dB)
 
 print("\nBuilding confusion matrix (SNR >= 0 dB) ...")
 pos_idx  = test_idx[Z[test_idx, 0] >= 0]      # selection by each frame's own SNR
@@ -413,10 +376,7 @@ plt.tight_layout()
 plt.savefig(f"{PLOTS}/confusion_matrix.png", dpi=120); plt.close()
 print(f"Saved {PLOTS}/confusion_matrix.png")
 
-# ---------------------------------------------------------------------------
-# 9. Export the float32 weights: the common starting point of the direct and FFT
-#    quantisation, so the two differ only in how the convolution is computed
-# ---------------------------------------------------------------------------
+# Float32 weights, the common starting point of the direct and FFT quantisation
 
 print("\n--- Exporting float32 weights ---")
 

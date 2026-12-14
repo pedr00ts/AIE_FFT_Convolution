@@ -1,27 +1,20 @@
-# host.mk -- cross-compile the host programs of one design for the Arm cores of the VCK190.
+# Cross-compile the host programs of one design for the Arm cores of the VCK190.
 #
-# system/Makefile runs it (make hosts) in the design folder, after the board compile of the
-# design (make hw), which writes the control code the programs link with,
-# Work/ps/c_rts/aie_control_xrt.cpp. It can also be run there directly:
+# system/Makefile runs it (make hosts) in the design folder after make hw, which writes
+# Work/ps/c_rts/aie_control_xrt.cpp. To run it directly:
 #
 #   cd designs/C4-24/direct
 #   make -f ../../../system/host.mk SYSROOT=<sdk>/sysroots/cortexa72-cortexa53-xilinx-linux \
 #        XRT_INCLUDE=<XRT checkout>/src/runtime_src/core/include
 #
-# This builds host/<program>.exe for every program in host/ (PROGS selects some of them).
-# All five are written by generate/gen_host.py:
-#   tput              1,248 frames from data/data_iq_board.txt: interval, throughput and
-#                     board_out.txt                          (results/board/tput_*, out_*)
-#   tput_full         the 12,480 frames of full/data_iq_board.txt, for the accuracy
-#                                                            (results/board/tput_full_*, out_full_*)
-#   latency_cold      one inference per process, including the start of the graph;
-#                     run 5 times                            (results/board/lat_*)
-#   latency_pipeline  one inference per process, the graph started before the input
-#                     ("run first"); run 21 times, the first dropped (results/board/latrf_*)
-#   latency_warm      one warm-up and 20 measured inferences in one process
-#                                                            (results/board/latwarm_*)
-# The frame files come from analysis/board_eval.py make (system/Makefile, make frames).
-# Each takes the xclbin as its only argument and reads the RTP files from data/.
+# Builds host/<program>.exe for every program in host/ (PROGS selects some):
+#   tput              1,248 frames: interval, throughput and board_out.txt (tput_*, out_*)
+#   tput_full         12,480 frames, for the accuracy (tput_full_*, out_full_*)
+#   latency_cold      one inference per process, including graph start; run 5 times (lat_*)
+#   latency_pipeline  one inference per process, graph started first; run 21 times (latrf_*)
+#   latency_warm      one warm-up and 20 measured inferences in one process (latwarm_*)
+# The names in brackets are the files in results/board/. Each program takes the xclbin as
+# its only argument.
 
 REPO        ?= ../../..
 KERNELS     ?= $(REPO)/kernels

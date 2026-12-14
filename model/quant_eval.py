@@ -1,34 +1,22 @@
 #!/usr/bin/env python3
 """
-quant_eval.py -- float vs int16 DIRECT vs int16 all-FFT accuracy for a trained network.
+Accuracy of a trained network in float, int16 direct and int16 FFT convolution.
 
     python3 model/quant_eval.py --run networks/C4-24 --out quant_C4-24
 
-For one trained network (networks/<name>/, or runs/<tag>/ from train.py) it:
-  1. quantises the float weights ONCE (per-tensor max, as gen_vectors.py does);
-  2. calibrates on calib.hdf5: input scale, one output shift per layer
-     (ceil(log2(max|acc|/32767)), as gen_vectors.py), and for the FFT path the per-layer
-     HS/SF/SM/SI chain (from measured magnitudes, as gen_vectors.py) and block size;
-  3. scores eval.hdf5 three ways, from those identical weights and scales:
-       float   the trained Keras model
-       direct  every conv as exact integer convolution in a 64-bit accumulator, then
-               shift (round half away from zero, as the AIE kernel), bias, ReLU
-       fft     every conv through overlap-save FFT in fixed point: forward FFT >> SF,
-               pointwise * H >> SM, inverse FFT >> SI, each stage rounded and saturated
-               to int16 -- then bias, ReLU
-     Pooling and the dense layers are identical in the two int16 paths, so any difference
-     between them is caused by how the convolutions are computed and nothing else.
-  4. reports accuracy per SNR, and McNemar's test on direct vs fft, frame by frame.
+The weights are quantised once (per-tensor maximum) and calibrated on calib.hdf5, as
+gen_vectors.py does: the input scale, one output shift per layer and, for the FFT path, the
+shifts and block size of each layer. eval.hdf5 is then scored three ways:
+  float   the trained Keras model
+  direct  exact integer convolution, then shift (rounded half away from zero), bias, ReLU
+  fft     overlap-save FFT convolution in fixed point, each stage rounded and saturated
+The pools and dense layers are the same in both integer paths. The report gives the accuracy
+per SNR and McNemar's test of direct against fft.
 
---nfft chooses the transform of each layer: 'auto' the overlap-save block size with the
-least work, a number for every layer, or 'full' a single block covering the whole input of
-each layer (the smallest power of two >= T + K - 1), i.e. full convolution with no block
-algorithm. --arith dsplib replaces the exact transforms, rounded once, with the stage-by-stage
-fixed-point arithmetic of the DSP Library FFT (model/fft_fixed.py), whose rounding error grows
-with the transform length; 'ideal' (default) keeps the exact transforms.
-
-The direct path uses exact convolution, which the exact-edge kernels of the direct designs
-also compute when a layer is split over several firings.
+--nfft: 'auto' (the overlap-save block size with the least work), a number, or 'full' (one
+block covering the whole input of each layer). --arith dsplib computes the transforms stage
+by stage as the DSP Library does (model/fft_fixed.py); 'ideal' (default) rounds exact
+transforms once.
 """
 import argparse, json, math, os
 import numpy as np, h5py
@@ -38,7 +26,7 @@ import fft_fixed as FX
 I16MIN, I16MAX = -32768, 32767
 SELU_A, SELU_S = 1.6732632423543772, 1.0507009873554805
 
-# ---------------------------------------------------------------- arithmetic helpers
+# Arithmetic helpers
 def quantise_sym(a):
     m = float(np.abs(a).max()); s = m / 32767.0 if m > 0 else 1.0
     return np.clip(np.round(a / s), I16MIN, I16MAX).astype(np.int64), s
@@ -68,12 +56,13 @@ def maxpool(x):
     N, T, C = x.shape
     return x[:, :T // 2 * 2].reshape(N, T // 2, 2, C).max(axis=2)
 
-# ---------------------------------------------------------------- FFT convolution
+# FFT convolution
 def fft_frames(x, K, NFFT, offset=None):
-    """x (N,T,C) -> overlap-save blocks (N,NB,C,NFFT); block b covers x[bL-(K-1)//2 ...].
-    offset (C,) is subtracted from EVERY sample, padding included (so padding becomes
-    -offset, not 0). Then conv(x - offset) = conv(x) - offset * sum(w) exactly at every
-    output, because every output's window lies wholly inside the shifted region."""
+    """
+    x (N,T,C) to overlap-save blocks (N,NB,C,NFFT); block b starts at x[b*L - (K-1)//2].
+    offset (C,) is subtracted from every sample, padding included, so that
+    conv(x - offset) = conv(x) - offset * sum(w) at every output.
+    """
     N, T, C = x.shape; L = NFFT - (K - 1); NB = -(-T // L); nz = (K - 1) // 2
     xp = np.zeros((N, nz + NB * L + NFFT, C), x.dtype); xp[:, nz:nz + T] = x
     if offset is not None:
@@ -88,9 +77,10 @@ def kernel_spectrum(w, NFFT):
     return np.fft.fft(hp, axis=2)
 
 def derive_fft(w_q, x_cal, NFFT, ACT, headroom, bits=16, offset=None):
-    """HS/SF/SM/SI from measured magnitudes; None if SI<0.
-    bits=32 models a cint32 FFT chain (DSPLib supports it): the spectra and products get
-    16 more bits of range, so SF and SM shrink and the shift moves to the end (SI)."""
+    """
+    HS/SF/SM/SI from measured magnitudes; None if SI < 0.
+    bits=32 models a cint32 FFT chain: 16 more bits of range, so the shift moves to SI.
+    """
     LIM = 2 ** (bits - 1) - 1
     K = w_q.shape[0]
     H = kernel_spectrum(w_q, NFFT)
@@ -110,11 +100,12 @@ def _satcount(z, lim=I16MAX):
     return int(np.sum((np.abs(z.real) > lim) | (np.abs(z.imag) > lim)))
 
 def fft_conv(x, sh, K, stats=None):
-    """Fixed-point overlap-save convolution; returns acc already at the output scale.
-    If `stats` is a dict, counts of values saturated at each stage are added to it.
-    If sh carries a DC offset, the input is shifted by it and the exact correction
-    (offset * sum of weights, at the output scale) is added back afterwards.
-    sh["arith"] == "dsplib" computes the transforms as the DSP Library does."""
+    """
+    Fixed-point overlap-save convolution; returns acc at the output scale.
+    stats: dict of saturation counts per stage. A DC offset in sh is removed from the input and
+    its exact correction added back. sh["arith"] == "dsplib" computes the transforms as the
+    DSP Library does.
+    """
     if sh.get("arith", "ideal") == "dsplib":
         return fft_conv_dsplib(x, sh, K, stats)
     N, T, _ = x.shape
@@ -124,7 +115,7 @@ def fft_conv(x, sh, K, stats=None):
         stats["X_sat"] = stats.get("X_sat", 0) + _satcount(np.round(X), sh.get("LIM", I16MAX)); stats["X_n"] = stats.get("X_n", 0) + X.size
     L_ = sh.get("LIM", I16MAX); satw = lambda a: np.clip(a, -L_ - 1, L_)
     X = satw(np.round(X.real)) + 1j * satw(np.round(X.imag))
-    # pointwise complex MAC over input channels, per bin: (N*NB, Ci) @ (Ci, Co) for each f
+    # Pointwise complex MAC over the input channels, per bin
     Xf = X.transpose(3, 0, 1, 2).reshape(sh["NFFT"], N * NB, -1)
     Hf = sh["Hq"].transpose(2, 1, 0)                                    # (NFFT, Ci, Co)
     Y = np.matmul(Xf, Hf) / 2 ** sh["SM"]                               # (NFFT, N*NB, Co)
@@ -141,9 +132,10 @@ def fft_conv(x, sh, K, stats=None):
     return y + sh["dc_corr"] if "dc_corr" in sh else y
 
 def fft_conv_dsplib(x, sh, K, stats=None):
-    """fft_conv in exact integer arithmetic: the forward and inverse transforms of the DSP
-    Library (fft_fixed.DSPLIB, the shift of each inside its last stage), and the pointwise
-    complex MAC of the kernels, rounded half away from zero by SM and saturated."""
+    """
+    fft_conv in exact integer arithmetic: the DSP Library transforms (fft_fixed.DSPLIB) and the
+    pointwise MAC of the kernels, rounded half away from zero by SM and saturated.
+    """
     N, T, _ = x.shape; NFFT = sh["NFFT"]
     LIM = sh.get("LIM", I16MAX)
     fr, L, NB = fft_frames(x, K, NFFT, sh.get("dc"))
@@ -173,7 +165,7 @@ def fft_conv_dsplib(x, sh, K, stats=None):
     y = y.transpose(0, 1, 3, 2).reshape(N, NB * L, -1)[:, :T].astype(np.int64)
     return y + sh["dc_corr"] if "dc_corr" in sh else y
 
-# ---------------------------------------------------------------- network
+# Network
 def load_run(run):
     from tensorflow import keras
     model = keras.models.load_model(os.path.join(run, "models", "best_model.keras"))
@@ -190,7 +182,7 @@ def load_run(run):
     return model, arch, stages, dense
 
 def float_forward(stages, dense, X):
-    """numpy float forward -- checks the weight extraction against Keras."""
+    """Float forward pass in numpy, to check the weight extraction against Keras."""
     cur = X.astype(np.float64)
     for st in stages:
         if st["K"]:
@@ -217,12 +209,12 @@ def calibrate(stages, dense, Xc, nfft_policy, headroom, nfft_layer=None, wide=()
         acc = conv_acc(cur, w_q)
         ACT = act_shift(acc); sc_act = prev * sc_w * 2 ** ACT
         b_q = np.clip(np.round(st["b"] / sc_act), I16MIN, I16MAX).astype(np.int64)
-        # FFT chain, calibrated on the same (direct-chain) activations the AIE flow uses
+        # FFT chain, calibrated on the activations of the direct chain, as on the AIE
         T = cur.shape[1]; K = st["K"]
         if st["name"] in nfft_layer:
             cands = [nfft_layer[st["name"]]]
         elif nfft_policy == "full":
-            # one block per channel: the whole input and the K - 1 samples of the filter
+            # One block per channel: the whole input and the K - 1 samples of the filter
             cands = [1 << math.ceil(math.log2(T + K - 1))]
         elif nfft_policy == "auto":
             cands = sorted((nf for nf in (16, 32, 64, 128, 256) if nf >= 2 * K),
@@ -237,8 +229,8 @@ def calibrate(stages, dense, Xc, nfft_policy, headroom, nfft_layer=None, wide=()
         if sh is None:
             raise SystemExit(f"{st['name']}: no feasible FFT block size (SI < 0 for {cands})")
         if dc is not None:
-            # conv(x - dc) = conv(x) - dc*sum(w): add dc*sum(w) back, at the output scale.
-            # A per-output-channel constant -- in hardware it folds into the bias for free.
+            # conv(x - dc) = conv(x) - dc*sum(w): add dc*sum(w) back at the output scale (on hardware, a
+            # constant per output channel that folds into the bias).
             corr = np.einsum('c,kco->o', dc, w_q)
             sh["dc"] = dc
             sh["dc_corr"] = rshift_sym(corr, ACT)
@@ -260,10 +252,10 @@ def calibrate(stages, dense, Xc, nfft_policy, headroom, nfft_layer=None, wide=()
     return sc_in, plan, dplan
 
 def int_forward(X, sc_in, plan, dplan, mode, rng=None):
-    """mode: 'direct', 'fft' (every conv), 'fft:<layer>' (FFT in that layer only), or
-    'noise:<layer>' -- DIRECT everywhere, but that layer's output gets random integer noise
-    with the same standard deviation as the FFT path's error there (a control: does ANY
-    perturbation of that size cost as much accuracy as FFT does?)."""
+    """
+    mode: 'direct', 'fft' (every layer), 'fft:<layer>' (one layer), or 'noise:<layer>' (direct,
+    with noise the size of the FFT path's error added to that layer's output, as a control).
+    """
     only = mode.split(":", 1)[1] if mode.startswith("fft:") else None
     noisy = mode.split(":", 1)[1] if mode.startswith("noise:") else None
     cur = np.clip(np.round(X / sc_in), I16MIN, I16MAX).astype(np.int64)
@@ -297,7 +289,7 @@ def mcnemar_p(b, c):
     m = max(lp)
     return min(1.0, 2 * math.exp(m) * sum(math.exp(v - m) for v in lp))
 
-# ---------------------------------------------------------------- main
+# Main
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -337,13 +329,13 @@ if __name__ == "__main__":
     with h5py.File(a.eval, "r") as f:
         Xe = f["X"][:].astype(np.float32); ye = np.argmax(f["Y"][:], 1); ze = f["Z"][:, 0]
 
-    # weight-extraction check: numpy float forward must agree with Keras
+    # The numpy float forward pass must agree with Keras
     k_pred = np.argmax(model.predict(Xe[:64], verbose=0), 1)
     n_pred = float_forward(stages, dense, Xe[:64])
     agree = np.mean(k_pred == n_pred)
     print(f"numpy float forward vs Keras on 64 frames: {100*agree:.1f}% argmax agreement")
     if agree < 0.95:
-        raise SystemExit("weight extraction or layout mismatch -- stopping before scoring")
+        raise SystemExit("weight extraction or layout mismatch, stopping before scoring")
 
     nfl = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.nfft_layer}
     conv_names = [st["name"] for st in stages if st["K"]]
@@ -361,9 +353,8 @@ if __name__ == "__main__":
                   f"SM={f_['SM']} SI={f_['SI']}  cint{f_['bits']}" + ("  DC removed" if "dc" in f_ else ""))
 
     if a.diag:
-        # Each layer gets the DIRECT chain's input, so errors don't compound: this isolates
-        # what the FFT path does to that one layer. Rounding shows as a small, broad error;
-        # saturation as nonzero sat counts and large errors on few values.
+        # Each layer gets the input of the direct chain, so errors do not compound: rounding shows as
+        # a small, broad error, saturation as large errors on few values.
         print(f"\nper-layer diagnostics on {a.diag} eval frames (each layer fed the direct-chain input):")
         print(f"  {'layer':>5s} {'NFFT':>5s} {'SI':>3s} {'range':>7s} {'max err':>8s} {'mean err':>9s} "
               f"{'>4 LSB':>7s}   saturated: X / Y / y")
@@ -389,8 +380,7 @@ if __name__ == "__main__":
 
     preds = {"float": np.argmax(model.predict(Xe, batch_size=512, verbose=0), 1)}
     if a.noise_control:
-        # FFT-vs-direct error per layer, on calibration frames with the direct chain's input,
-        # measured BEFORE bias/ReLU so it is the convolution's error alone
+        # FFT against direct error per layer, before bias and ReLU, on calibration frames
         cur = np.clip(np.round(Xc / sc_in), I16MIN, I16MAX).astype(np.int64)
         print("\nFFT error per layer (calibration frames), used as the noise level:")
         for p in plan:

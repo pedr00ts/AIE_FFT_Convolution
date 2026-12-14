@@ -1,20 +1,14 @@
 #!/usr/bin/env python3
 """
-sim_interval.py -- interval and latency of a timing simulation, from its output file.
+Interval and latency of a timing simulation, from its output file.
 
     python3 analysis/sim_interval.py designs/C3-8/direct/aiesimulator_output/data/data_o.txt
 
-The aiesimulator writes a "T <time> <unit>" line before the values it timestamps. Every
-inference ends in 24 class outputs, so the values are cut into inferences of 24, and an
-inference is stamped with the time of the T line before its first value.
-
-  latency    time of the first inference's output, from the start of the simulation
-  interval   time between consecutive inferences' outputs: the mean over the second half of
-             the run (the steady state), with the first and the median shown for comparison
-  throughput 1 / interval
-
-These are the same quantities as the DSE framework's (dse/dse_optimizer.py), which takes the
-interval as the span from the first output to the last over the inferences between them.
+The values are cut into inferences of 24, and each inference takes the time of the T line
+before its first value.
+  latency     time of the first output from the start of the simulation
+  interval    mean time between outputs over the second half of the run
+  throughput  1 / interval
 """
 import re, sys
 import numpy as np
@@ -40,7 +34,7 @@ if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "aiesimulator_output/data/data_o.txt"
     s, n = stamps(path)
     if n == 0 or s.size == 0 or s[0] is None:
-        sys.exit(f"{path}: no output -- the simulation deadlocked or did not run")
+        sys.exit(f"{path}: no output (the simulation deadlocked or did not run)")
     full = n // NCLASS
     print(f"{path}: {full} inferences ({n} values)" + ("" if n % NCLASS == 0 else f", {n % NCLASS} values left over"))
     print(f"  latency (first output)   {s[0]:10.2f} us")

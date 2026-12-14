@@ -1,16 +1,15 @@
-# C3-8, Sync FFT design: the 8-filter network C3-8, every convolution as an overlap-save FFT layer, synchronous frontends and save kernels.
-# Not built for the board: no placement file, so the compiler places the kernels.
+# C3-8: overlap-save FFT convolution, synchronous frontends and save kernels.
 #
-#   make gen        data/, the headers, graph and application from networks/C3-8
-#                   (needs RADIOML_DATA with calib.hdf5)
-#   make x86all     functional simulation (PLIO, file-fed), then compare with the integer model
-#   make simall     timing simulation with profiling (per-kernel cycles)
-#   make timing     timing simulation without profiling, for the interval
-#   make hw         compile for the board: libadf.a with GMIO ports
+#   make gen      data/, headers, graph and application from networks/C3-8 (needs
+#                 RADIOML_DATA)
+#   make x86all   functional simulation, compared with the integer model
+#   make simall   timing simulation with profiling
+#   make timing   timing simulation, for the interval
+#   make hw       board compile: libadf.a with GMIO ports
 #
-# PINS=<file.aiecst> compiles with a placement, e.g. one taken from a first build.
+# PINS=<file.aiecst> compiles with a placement.
 #
-# DSPLIB_ROOT must point at the dsp folder of the AMD Vitis Libraries 2024.2.
+# DSPLIB_ROOT: the dsp folder of the AMD Vitis Libraries 2024.2.
 
 # The recipes pipe the tools through tee; pipefail keeps their exit status.
 SHELL       := /bin/bash
@@ -32,8 +31,7 @@ ifneq ($(PINS),)
 AIE_EXTRA   += --aie.constraints=$(abspath $(PINS))
 endif
 
-# Search order matters: the compiler looks in these folders, in this order, for headers and
-# for source() files, so the design's own copies in . and ./data come first.
+# Include path: the design's own copies in . and ./data come first.
 INCLUDES    := --include=. \
                --include=./data \
                --include=$(KERNELS)/utility \

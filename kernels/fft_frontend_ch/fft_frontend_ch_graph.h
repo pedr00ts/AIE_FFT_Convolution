@@ -8,7 +8,7 @@ template<unsigned CH, unsigned CH_OFF, unsigned IN_CH, unsigned NSAMP,
 class fft_frontend_ch_graph : public graph {
 public:
   kernel kk;
-  port<input>  data_i;          // STREAM -- see the note in fft_frontend_ch.h
+  port<input>  data_i;          // stream, see fft_frontend_ch.h
   port<output> out_blocks;
 
   fft_frontend_ch_graph() {
@@ -21,6 +21,6 @@ public:
     connect<stream>(data_i, kk.in[0]);
     connect<>(kk.out[0], out_blocks);
     dimensions(kk.out[0]) = { NBLOCKS * CH * NFFT };
-    single_buffer(kk.out[0]);          // 18 KB for w3 -- ping-pong would not fit
+    single_buffer(kk.out[0]);          // 18 KB for w3: ping-pong would not fit
   }
 };

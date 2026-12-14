@@ -1,20 +1,13 @@
 #!/usr/bin/env bash
-# run_queue.sh -- generate, check and simulate designs one after another.
+# Generate, check and simulate designs one after another.
 #
 #   cd designs
 #   ./run_queue.sh C3-8/direct C3-8/fft-sync C3-8/fft-async
 #
-# For each design: make gen, make x86all (functional simulation compared with the integer
-# model), make timing (timing simulation of the interval), then the comparison of the timing
-# simulation's outputs and its interval and latency (analysis/sim_interval.py). Each step's
-# output goes to <design>/queue_<step>.out (not .log: make clean deletes *.log, and every
-# simulation target starts with it); the terminal gets one line per step.
-#
-# A failing step moves on to the next design. A design that completes gets a .queue_done
-# marker and is skipped when the queue is run again, so an interrupted queue can be restarted
-# with the same command; delete the marker to redo a design.
-#
-# Needs RADIOML_DATA (calib.hdf5) for make gen, and the Vitis 2024.2 settings sourced.
+# For each design: make gen, make x86all (compared with the integer model), make timing, then
+# analysis/sim_interval.py. Each step writes <design>/queue_<step>.out (make clean deletes
+# *.log). A failing design is skipped; a finished one gets a .queue_done marker, so the queue
+# can be restarted with the same command. Needs RADIOML_DATA and the Vitis 2024.2 settings.
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
 LOG=${LOG:-$PWD/queue_$(date +%Y%m%d_%H%M%S).log}

@@ -12,7 +12,7 @@ void fft_frontend_ch_async<CH,CH_OFF,IN_CH,NSAMP,K,NFFT,NBLOCKS,IN_NCHUNK>::run(
 
     unsigned nb = 0;                                       // next block to emit
     for (unsigned q = 0; q < IN_NCHUNK; q++) {
-        // 1. drain chunk q (all IN_CH channels, in the producer's order), keep ours
+        // 1. Drain chunk q and keep this kernel's channels
         const unsigned r0 = (q * IN_CHUNK) & MASK;         // chunk never wraps the ring
         for (unsigned c = 0; c < IN_CH; c++) {
             const bool mine = (c >= CH_OFF) && (c < CH_OFF + CH);
@@ -25,7 +25,7 @@ void fft_frontend_ch_async<CH,CH_OFF,IN_CH,NSAMP,K,NFFT,NBLOCKS,IN_NCHUNK>::run(
                 aie::store_v(dst + j, readincr_v<VEC>(data_i));
         }
 
-        // 2. emit every block whose samples have now all arrived
+        // 2. Emit every block whose samples have all arrived
         const int have = (int)((q + 1) * IN_CHUNK);        // samples [0, have) received
         while (nb < NBLOCKS) {
             const int base = (int)(nb * L) - (int)SKEW;    // sample at index 0 of block nb

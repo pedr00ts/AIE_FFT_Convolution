@@ -1,12 +1,5 @@
-// spectrum_stream.h -- re-emit a window of cint16 as a stream.
-//
-// The DSPLib forward FFT can only produce a window. Broadcasting that window to every
-// output shard forces ADF to place all consumers adjacent to its memory group -- the
-// constraint the stream multicast exists to remove. This kernel sits between the two:
-// one window in, one stream out, and the stream then multicasts to every shard through
-// the switch network with no adjacency requirement.
-//
-// One firing per FFT block (repetition_count = NBLOCKS), N cint16 each.
+// Re-emits a cint16 window as a stream, so the output of the forward FFT can be multicast
+// to the pointwise shards. One firing per FFT block.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

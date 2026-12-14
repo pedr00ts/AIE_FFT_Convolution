@@ -1,19 +1,9 @@
 #include "fft_save_regroup.h"
 
-// Vectorised discard + bias/ReLU + block-to-channel regroup.
-//
-// The obstacle to vectorising it is alignment: output writes land at dst + c*NSAMP + b*L,
-// and b*L elements is b*116 bytes -- never a multiple of 32, because L = NFFT-K+1 is never a
-// multiple of 16. An unaligned store costs ~119 cycles on the AIE, so a plain vectorisation
-// would turn 4,176 scalar writes into ~800 expensive ones. (The scalar loop takes 14.9
-// cycles per element.)
-//
-// Instead this iterates over ALIGNED OUTPUT VECTORS and gathers each from whichever
-// source block(s) overlap it. Output vector m covers samples [16m, 16m+16); since
-// L > 16, that spans at most two consecutive blocks. Each is assembled with two
-// unaligned LOADS (cheap: ~6 cycles over aligned) and one aligned store.
-//
-// Real parts are extracted with interleave_unzip.
+// Discard, bias, ReLU and block-to-channel regroup, vectorised.
+// Output writes at b*L are never 32-byte aligned, so the kernel iterates over aligned output
+// vectors and gathers each from the one or two blocks that overlap it, with unaligned loads
+// and one aligned store.
 
 template<unsigned OUT_CH, unsigned NSAMP, unsigned K, unsigned NFFT, unsigned NBLOCKS,
          unsigned NCHUNK, int OUT_SHIFT>
@@ -28,8 +18,7 @@ void fft_save_regroup<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>::run(
     const int16* in_i16 = reinterpret_cast<const int16*>(in_blocks.data());
     TT*          out    = data_o.data();
 
-    // 16 consecutive samples of block b, channel c, starting at offset o within the
-    // block's valid region (i.e. after the DISCARD wraparound samples).
+    // 16 consecutive samples of block b, channel c, from offset o of its valid region
     auto load16 = [&](unsigned b, unsigned c, unsigned o) {
         const int16* p = in_i16 + 2 * ((b * OUT_CH + c) * NFFT + DISCARD + o);
         auto lo = aie::load_unaligned_v<VEC>(p);
@@ -41,9 +30,7 @@ void fft_save_regroup<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>::run(
         const aie::vector<TT, VEC> vbias = aie::broadcast<TT, VEC>(biases[c]);
         const aie::vector<TT, VEC> vzero = aie::zeros<TT, VEC>();
 
-        // b0 and o0 advance by a fixed step, so they are tracked incrementally.
-        // Computing b0 = s / L would cost an integer division per vector -- L = 58 is not
-        // a power of two, and the AIE has no divider: 9,216 cycles, 20% of the kernel.
+        // b0 and o0 advance by a fixed step, tracked incrementally instead of dividing by L.
         unsigned b0 = 0, o0 = 0;
 
         for (unsigned m = 0; m * VEC < NSAMP; m++) {
@@ -52,27 +39,22 @@ void fft_save_regroup<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>::run(
             aie::vector<TT, VEC> v = load16(b0, c, o0);
 
             if (n0 < VEC && b0 + 1 < NBLOCKS) {
-                // Straddles a block boundary: lanes [0,n0) come from b0, [n0,VEC) from
-                // b0+1. Merging at an arbitrary lane needs a shift of the second vector,
-                // and the AIE shuffle variants that do it are easy to get subtly wrong --
-                // so the merge is scalar. It only affects the straddling vectors: 15 of
-                // 64 per channel.
+                // Straddles a block boundary: lanes [0, n0) from b0 and [n0, VEC) from b0 + 1, merged with
+                // scalar copies.
                 aie::vector<TT, VEC> nxt = load16(b0 + 1, c, 0);
                 for (unsigned k = n0; k < VEC; k++)
                     v.set(nxt.get(k - n0), k);
             }
 
             v = aie::add(v, vbias);                          // OUT_SHIFT is 0 here
-            // chunk-major destination: sample m*VEC belongs to chunk (m*VEC)/CHUNK at
-            // offset (m*VEC)%CHUNK. CHUNK is a power-of-two multiple of VEC, so this is
-            // a shift and a mask -- no division, unlike the block cursor above.
+            // Chunk-major destination; CHUNK is a power-of-two multiple of VEC, so this is a shift and a mask.
             const unsigned smp = m * VEC;
             const unsigned ch  = smp / CHUNK;
             const unsigned off = smp - ch * CHUNK;
             aie::store_v(out + (ch * OUT_CH + c) * CHUNK + off,
-                         aie::max(v, vzero));                       // ALIGNED store
+                         aie::max(v, vzero));                       // aligned store
 
-            // advance the block cursor: o0 += VEC, carrying into b0 when it passes L
+            // Advance the block cursor
             o0 += VEC;
             while (o0 >= L) { o0 -= L; b0++; }
         }

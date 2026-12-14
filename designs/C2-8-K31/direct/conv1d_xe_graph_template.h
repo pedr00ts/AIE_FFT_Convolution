@@ -1,17 +1,12 @@
-// conv1d_xe_graph_template.h -- graph of one instance of conv1d_template_xe (input = payload
-// + 16 right-context samples per channel).
+// Graph of one conv1d_template_xe instance (input: payload + 16 right-context samples per channel).
 #pragma once
 #include <adf.h>
 #include "conv1d_template_xe.h"
 
 using namespace adf;
 
-// DOUBLE_BUF_IO: double-buffer (ping-pong) the data input and output, so the DMA filling the
-// input of the next firing overlaps the compute of the current one. With single buffers
-// each w3 firing of C4-24 waited ~1.2 us for its 3,072-value input, which put the interval
-// ~5 us above the compute of the kernel. It costs one more input and output buffer per
-// instance (w3 of the 24-filter networks: 2 x 6 KB of input). gen_direct_graph.py
-// --double-buffer enables it.
+// DOUBLE_BUF_IO: ping-pong the data input and output, so the DMA of the next input overlaps
+// the compute of the current firing (gen_direct_graph.py --double-buffer).
 template<unsigned NSAMP, unsigned IN_CHANNELS, unsigned OUT_CHANNELS, unsigned KERNEL_SIZE,
          unsigned NSPLIT=1, int ACT_SHIFT=0, bool DOUBLE_BUF_IO=false>
 class conv1d_xe_graph_template : public graph {

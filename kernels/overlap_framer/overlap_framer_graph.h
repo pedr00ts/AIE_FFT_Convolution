@@ -1,10 +1,10 @@
-// overlap_framer_graph.h -- graph wrappers for framer_w1 / framer_blk (see overlap_framer.h).
+// Graphs of framer_w1 and framer_blk (see overlap_framer.h).
 #pragma once
 #include <adf.h>
 #include "overlap_framer.h"
 using namespace adf;
 
-// NIN int16 per inference in (whole frame), stream out: NWIN windows of NIN/NWIN + 32.
+// One frame in; stream out: NWIN windows of NIN/NWIN + 32 int16.
 template<unsigned NIN, unsigned NWIN>
 class framer_w1_graph : public graph {
 public:
@@ -21,8 +21,8 @@ public:
   }
 };
 
-// stream in (the producer's C x BL blocks, NB per inference), one buffer out per conv firing
-// in conv1d_template_xe's layout (BPW blocks + C x 16 context); NB/BPW firings per inference.
+// Stream in (NB blocks of C x BL per inference); one buffer out per conv firing, in
+// conv1d_template_xe's layout.
 template<unsigned C, unsigned BL, unsigned NB, unsigned BPW>
 class framer_blk_graph : public graph {
 public:

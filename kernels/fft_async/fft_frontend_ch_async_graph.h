@@ -4,15 +4,13 @@
 using namespace adf;
 
 // fft_frontend_ch_graph with a per-block asynchronous output (see fft_frontend_ch_async.h).
-// The output port is one block, ping-pong by default; the forward FFT behind it fires
-// NBLOCKS times per inference as before.
 template<unsigned CH, unsigned CH_OFF, unsigned IN_CH, unsigned NSAMP,
          unsigned K, unsigned NFFT, unsigned NBLOCKS, unsigned IN_NCHUNK>
 class fft_frontend_ch_async_graph : public graph {
 public:
   typedef fft_frontend_ch_async<CH,CH_OFF,IN_CH,NSAMP,K,NFFT,NBLOCKS,IN_NCHUNK> KT;
   kernel kk;
-  port<input>  data_i;          // STREAM, as in fft_frontend_ch_graph
+  port<input>  data_i;          // stream, as in fft_frontend_ch_graph
   port<output> out_blocks;
 
   fft_frontend_ch_async_graph() {

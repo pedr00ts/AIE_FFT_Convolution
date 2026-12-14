@@ -9,14 +9,9 @@ void fft_save_regroup_async<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>:
 {
     constexpr unsigned VEC = 16;
 
-    // 16 consecutive samples of channel c of the held block, from offset o of its valid
-    // region (after the DISCARD wraparound samples). o + 16 <= L: never past the block.
-    // An unaligned load fetches the two aligned 256-bit words from align_down(p, 32), even when
-    // p is aligned. The last vector of the last channel ends exactly at the end of the block and
-    // is aligned there, so an unaligned load would read 32 bytes past the block. Where the block
-    // ends at the end of a tile's data memory, those bytes are outside the core's address space:
-    // an access error on the board, a permanent memory stall in aiesim. Aligned addresses
-    // therefore use aligned loads; a misaligned load never reaches past the block's end.
+    // 16 consecutive samples of channel c of the held block, from offset o of its valid region.
+    // Aligned addresses use aligned loads: an unaligned load reads 32 bytes past an aligned end,
+    // which faults when the block ends at the end of a tile's data memory.
     auto load16 = [](const int16* blk, unsigned c, unsigned o) {
         const unsigned e = 2 * (c * NFFT + DISCARD + o);    // int16 offset in the block
         const int16* p = blk + e;
@@ -51,7 +46,7 @@ void fft_save_regroup_async<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>:
 
         const unsigned n0 = (L - o0 < VEC) ? (L - o0) : VEC;   // lanes from block b0
         if (n0 < VEC) {
-            // straddle: lanes [0,n0) are the last n0 samples of b0, [n0,VEC) the first of b0+1
+            // Straddle: lanes [0, n0) from the end of b0, [n0, VEC) from b0 + 1
             aie::vector<TT, VEC> v[OUT_CH];
             for (unsigned c = 0; c < OUT_CH; c++) {
                 aie::vector<TT, VEC> t = load16(blk, c, L - VEC);
@@ -65,20 +60,19 @@ void fft_save_regroup_async<OUT_CH, NSAMP, K, NFFT, NBLOCKS, NCHUNK, OUT_SHIFT>:
                 aie::vector<TT, VEC> nxt = load16(blk, c, 0);
                 for (unsigned k = n0; k < VEC; k++) v[c].set(nxt.get(k - n0), k);
                 aie::store_v(out + c * CHUNK + off,
-                             aie::max(aie::add(v[c], vbias[c]), vzero));   // ALIGNED store
+                             aie::max(aie::add(v[c], vbias[c]), vzero));   // aligned store
             }
         } else {
             for (unsigned c = 0; c < OUT_CH; c++) {
                 aie::vector<TT, VEC> v = load16(blk, c, o0);
                 aie::store_v(out + c * CHUNK + off,
-                             aie::max(aie::add(v, vbias[c]), vzero));      // ALIGNED store
+                             aie::max(aie::add(v, vbias[c]), vzero));      // aligned store
             }
         }
 
         o0 += VEC;
         while (o0 >= L) { o0 -= L; b0++; }
-        // a vector that ended exactly on a block boundary moves the cursor without a
-        // straddle: hand the finished block back and take the next one
+        // A vector that ends on a block boundary: release the block and take the next one
         if (b0 > held && held + 1 < NBLOCKS) {
             in_blocks.release(); in_blocks.acquire();
             blk = reinterpret_cast<const int16*>(in_blocks.data());

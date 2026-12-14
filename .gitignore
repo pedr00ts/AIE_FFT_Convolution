@@ -1,13 +1,17 @@
 __pycache__/
 .venv/
-# build and simulation outputs of the designs
+
+# Build and simulation outputs
 Work/
 .Xil/
 libadf.a
 log
+log_x86
+log_aie
 *.log
 *.db
 *.xpe
+*.out
 x86simulator_output*/
 aiesimulator_output*/
 vitis_analyzer*
@@ -16,15 +20,16 @@ ISS_RPC_SERVER_PORT
 .AIE_SIM_CMD_LINE_OPTIONS
 .crashReporter
 temp/
-host/*.exe
 full/
 data_iq_board.txt
-system/build/
-*.out
-# run_queue.sh markers
+designs/test/*/Map_Report.csv
+designs/*/*/trace_lat_*
 .queue_done
-queue_*.out
-# traces and board build outputs
+
+# Board build outputs
+system/build/
+designs/**/host/*.exe
+.board_stamp
 *.vcd
 *.xclbin
 *.xsa
@@ -32,36 +37,25 @@ queue_*.out
 *.o
 _x/
 package/
-# traces and board build outputs
-*.vcd
-*.xclbin
-*.xsa
-*.img
-*.o
-_x/
-package/
-# simulation traces
-*.vcd
-# training outputs: networks/ keeps arch.json, the model and the weights
+
+# Training outputs: networks/ keeps arch.json, the best model and the weights
 runs/
 networks/*/split.npz
 networks/*/snr_accuracy_float.npz
-# board build outputs
-.board_stamp
-designs/**/host/*.exe
-# design data: make gen regenerates everything but these
+networks/*/plots/
+networks/*/.trained
+networks/*/models/*
+!networks/*/models/best_model.keras
+
+# Design data: make gen regenerates all but these
 designs/*/*/data/*
 !designs/*/*/data/calib.json
 !designs/*/*/data/data_o.txt
 !designs/*/*/data/instances.json
 !designs/*/*/data/pred_*.txt
-# networks keep arch.json, the best model and the weights
-networks/*/plots/
-networks/*/models/*
-!networks/*/models/best_model.keras
-# model results: the quant_* tables
+
+# Model results: the quant_* tables and predictions
 results/model/*
 !results/model/*.json
 !results/model/*.txt
-# trace_latency.sh outputs
-designs/*/*/trace_lat_*
+!results/model/*_preds.npz

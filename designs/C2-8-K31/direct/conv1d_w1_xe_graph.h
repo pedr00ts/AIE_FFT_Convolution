@@ -1,4 +1,4 @@
-// conv1d_w1_xe_graph.h -- conv1d_w1_graph for conv1d_w1_xe (input = payload + right context)
+// Graph of conv1d_w1_xe (input: payload + right context).
 #pragma once
 
 #include <adf.h>
@@ -15,19 +15,18 @@ public:
   port<direction::in> biases;
   port<output>        data_o;
 
-  // Expose these for host applications
+  // Sizes for the host application
   static constexpr unsigned NUM_WEIGHTS = NWEIGHTS; 
   static constexpr unsigned NUM_BIASES  = NNODES;
-  static constexpr unsigned INPUT_SIZE  = NSAMP / NSPLIT + 32;   // xe: payload + 16 IQ pairs of right context  
+  static constexpr unsigned INPUT_SIZE  = NSAMP / NSPLIT + 32;   // payload + 16 I/Q pairs of right context
 
   conv1d_w1_xe_graph( void )
   {
-    // Pass the template parameters directly into the kernel
     kk = kernel::create_object<conv1d_w1_xe<NSAMP, NNODES, KERNEL_SIZE, NWEIGHTS, NSPLIT, ACT_SHIFT, ACT_SHIFT_BIAS>>();
     source(kk) = "conv1d_w1_xe.cpp";
     runtime<ratio>(kk) = 0.9;
     stack_size(kk) = 2048;
-    repetition_count(kk) = NSPLIT;     // explicit: fr_w1 (1/frame) feeds it by stream, so it can't be inferred
+    repetition_count(kk) = NSPLIT;     // fed by a stream, so it cannot be inferred
 
     single_buffer(kk.in[1]);
     single_buffer(kk.in[2]);

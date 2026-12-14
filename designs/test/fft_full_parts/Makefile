@@ -1,12 +1,12 @@
-# fft_full_parts -- unit test of the full-FFT designs' kernels, each on its own PLIO ports:
-#   ya..yt  fft_pw_cascade chains of 3 kernels: 8- or 4-lane cascade transfers, saturation
-#           left as is or set explicitly (expected values: data/gold_chain.txt)
-#   yc      DSP Library inverse FFT taking 4 blocks of 1,024 per firing (x86 against aiesim)
-#   yf      fft_frontend_ch_async with one channel and one block (data/gold_front.txt)
-#   yv      fft_save_regroup_async with 4 channels and one block (data/gold_save.txt)
+# Unit test of the kernels of the full-length FFT designs, each on its own PLIO ports:
+#   ya..yt  fft_pw_cascade chains of 3 kernels: 8- or 4-lane cascade transfers, with or
+#           without explicit saturation (data/gold_chain.txt)
+#   yc      DSP Library inverse FFT, 4 blocks of 1,024 per firing (x86 against aiesim)
+#   yf      fft_frontend_ch_async, one channel and one block (data/gold_front.txt)
+#   yv      fft_save_regroup_async, 4 channels and one block (data/gold_save.txt)
 #
 #   make test      data, x86 simulation, AI Engine compile and simulation, comparison
-#   make compare   only the comparison of the last runs
+#   make compare   comparison of the last runs only
 REPO        ?= ../../..
 KERNELS     ?= $(REPO)/kernels
 DSPLIB_ROOT ?= /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp

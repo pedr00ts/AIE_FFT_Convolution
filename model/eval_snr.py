@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 """
-eval_snr.py -- float accuracy vs SNR for one or more trained runs, on held-out frames.
+Float accuracy against SNR for one or more trained networks.
 
     python3 model/eval_snr.py --runs networks/C4-24 networks/C3-24-K15 networks/C3-24-K31 --out snr_float
-    python3 model/eval_snr.py --runs runs/C4-24 --full     # a train.py run: its whole 20% test split
+    python3 model/eval_snr.py --runs runs/C4-24 --full     # the whole 20% test split of a train.py run
 
-By default it uses eval.hdf5 (stratified: the same frames per class at every SNR, all from
-the held-out test split), so every run is scored on identical frames and the curves are
-directly comparable. --full uses the run's own test split from split.npz -- more frames,
-but slower, and only comparable between runs sharing that split.
-
-This is the float reference. The integer direct and FFT versions of each network come
-from quant_eval.py, scored on the same frames.
+By default every network is scored on the frames of eval.hdf5, so the curves are comparable.
+--full uses the test split of the run (split.npz): more frames, comparable only between runs
+that share the split. The integer versions are scored by quant_eval.py.
 """
 import argparse, json, os
 import numpy as np, h5py

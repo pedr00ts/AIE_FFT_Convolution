@@ -1,47 +1,30 @@
 #!/usr/bin/env python3
 """
-gen_fft_graph.py -- the all-FFT design of a trained network: radioml_top_graph.h and
-radioml_top_app.cpp, with every convolution as an overlap-save FFT layer.
+Write the FFT design of a trained network: radioml_top_graph.h and radioml_top_app.cpp.
 
-Run it in the design directory after gen_vectors.py --fft, which writes the transformed
-weights (H shards) and data/<layer>_fft_shifts.h. Shard counts and block sizes are read from
-those files, so the graph cannot disagree with the weights:
+Run it in the design folder after gen_vectors.py --fft, which writes the transformed weights
+and data/<layer>_fft_shifts.h; the shard counts and block sizes are read from those files:
 
     GV_SUBSET=$RADIOML_DATA/calib.hdf5 python3 generate/gen_vectors.py --run networks/C4-24 --fft
     python3 generate/gen_fft_graph.py --run networks/C4-24 --variant async --out .
 
-Per layer (the first layer has the w1 structure, the others the w3 structure):
-  w1     : fft_frontend_w1 -> forward FFT -> spectrum_stream -> [S shards]
-  others : [F frontends, stream multicast from the pool] -> forward FFTs
-           -> concat_spectrum (or spectrum_stream when F = 1) -> [S shards]
-  shard  : fft_pointwise_s -> inverse FFT -> fft_save_regroup (adds the bias)
-  output : concat_nway over the shards, in groups of at most --max-fanin plus a root when
-           S is larger, since a tile accepts at most 8 incoming DMA channels
-Frontends F: the fewest dividing the channel count whose framed blocks fit 18 KB. Input
-chunking (IN_NCHUNK) follows the pool before the layer; output chunking gives 128 samples per
-firing, the layout the next pool expects (the same contract as the direct design).
+Overlap-save layers:
+  w1      fft_frontend_w1 -> forward FFT -> spectrum_stream -> S shards
+  others  F frontends fed by stream multicast from the pool -> forward FFTs
+          -> concat_spectrum (spectrum_stream when F = 1) -> S shards
+  shard   fft_pointwise_s -> inverse FFT -> fft_save_regroup (bias and ReLU)
+  output  concat_nway over the shards, in groups of at most --max-fanin
+F is the smallest divisor of the channel count whose blocks fit 18 KB.
 
 Variants (--variant):
   sync             frontends and save kernels exchange whole inferences in buffers
-  async-frontends  the frontends release each block to the forward FFT as soon as it is framed
-  async            the save kernels also release each 128-sample chunk as soon as it is
-                   complete; --sync-regroups-in keeps chosen layers' save kernels synchronous
-The arithmetic is the same in all three, so their outputs are identical.
-
-  full             full convolution: one block per channel (gen_vectors.py --nfft full
-                   --fft-layout cascade). Per layer:
-                     frontends : one per input channel (w1: fft_frontend_w1_ch for I and Q;
-                                 later layers: fft_frontend_ch_async with one channel)
-                     forward   : one transform per input channel
-                     pointwise : G chains of fft_pw_cascade kernels, one kernel per input channel,
-                                 each holding that channel's weights for OG output channels; the
-                                 forward spectrum of channel c goes as a buffer to kernel c of
-                                 every chain, and the partial sums run down the chain's cascade
-                     inverse   : one transform of OG blocks per chain, then a save kernel
-                                 (asynchronous, chunk out) and the concat over the chains
-                   No merge kernel, no spectrum broadcast stream, and every buffer between the
-                   stages is double-buffered: the broadcast, frontend and save loops of the
-                   overlap-save designs have nothing to form on.
+  async-frontends  the frontends release each block as soon as it is framed
+  async            the save kernels also release each 128-sample chunk when complete
+  full             one block per channel (gen_vectors.py --nfft full --fft-layout cascade):
+                   a frontend and a forward transform per input channel, G chains of
+                   fft_pw_cascade kernels summing over the input channels along the cascade,
+                   then an inverse transform and a save kernel per chain
+sync, async-frontends and async compute the same values.
 """
 import argparse, glob, json, math, os, re, sys
 
@@ -50,56 +33,45 @@ ap.add_argument("--run", required=True)
 ap.add_argument("--out", default=".")
 ap.add_argument("--iterations", type=int, default=4)
 ap.add_argument("--spec-fifo", type=int, default=512,
-                help="FIFO depth (32-bit words) on each spectrum broadcast to the pointwise shards. "
-                     "At 512 no shard can buffer a whole block (w3: 1,536 words), so the broadcast "
-                     "forces all shards into lockstep; >= one block lets them overlap reading and compute")
+                help="FIFO depth (32-bit words) on each spectrum broadcast to the pointwise shards; "
+                     "at least one block lets the shards read and compute at the same time")
 ap.add_argument("--frontends", action="append", default=[], metavar="LAYER=N",
-                help="force a layer's frontend count, e.g. --frontends w3=4 (must divide the channels; "
-                     "the spectrum merge takes 2-4). Default: fewest whose blocks fit 18 KB")
+                help="frontend count of a layer, e.g. --frontends w3=4: a divisor of the channels, 2 to 4. "
+                     "Default: the fewest whose blocks fit 18 KB")
 ap.add_argument("--regroup-db", action="store_true",
                 help="synchronous variants: double-buffer the save kernels' input where two windows fit "
                      "in 8 KB; in C4-24 that is w3, w5 and w7, not w1")
 ap.add_argument("--w1-front-db", action="store_true",
-                help="sync variant: double-buffer the w1 frontend's output window (~10 KB, so ~20 KB as a pair), "
-                     "letting the frontend frame inference n+1 while the forward FFT reads inference n")
+                help="sync variant: double-buffer the output of the w1 frontend (about 20 KB as a pair)")
 ap.add_argument("--max-fanin", type=int, default=6,
-                help="most inputs per concat kernel (default 6, as the direct designs' "
-                     "--max-fanin). Each input arrives by DMA, and a tile reaches at most 8 incoming "
-                     "DMA channels (2 in each of its 4 memory modules), so an 8-input concat needs all "
-                     "four neighbouring modules to itself")
+                help="most inputs per concat kernel (default 6); a tile takes at most 8 incoming DMA "
+                     "channels")
 ap.add_argument("--stack", action="append", default=[], metavar="LAYER=BYTES",
-                help="stack size of that layer's pointwise kernels, set from the top graph "
-                     "(after fft_pointwise_s_graph's own setting, so it wins). The shared header "
-                     "allots 4,352 B; w1 at NFFT 256 needs 13,408 B (Stack Overflow 77-22645). "
-                     "Read the needs from Work/reports/report_stack.txt")
+                help="stack size of a layer's pointwise kernels, overriding fft_pointwise_s_graph "
+                     "(see Work/reports/report_stack.txt)")
 ap.add_argument("--inv-casc", action="append", default=[], metavar="LAYER=N",
                 help="full variant: split a layer's inverse transforms over a cascade of N kernels "
                      "(the DSP Library's TP_CASC_LEN), e.g. w3=2")
 ap.add_argument("--save-max-samples", type=int, default=0, metavar="N",
                 help="full variant: split each chain's output over 2 or 4 inverse transforms and save "
-                     "kernels (fft_pw_cascade_last2/last4), the fewest that give each save kernel at most "
-                     "N output samples (channels x samples), or the most if none does. 0 (default): one "
-                     "per chain, except where the DSP Library's window is wrong (1,024 x 4). The save and "
-                     "inverse kernels of a layer sit on the critical path of every inference, so this "
-                     "trades tiles for latency: 1024 splits w1 and w5 of the 8-filter nets, 512 also w3 and w7")
+                     "kernels, the fewest that give each save kernel at most N output samples. "
+                     "0 (default): one per chain. Trades tiles for latency")
 ap.add_argument("--out-split", action="append", default=[], metavar="LAYER=S",
                 help="full variant: force a layer's split (1, 2 or 4), e.g. --out-split w5=4")
 ap.add_argument("--w1-front", choices=("scalar", "vec"), default="scalar",
-                help="full variant: w1 frontend kernel, fft_frontend_w1_ch (scalar copy, 6 us at 1,024 "
-                     "samples) or fft_frontend_w1_chv (the same block, vector copy)")
+                help="full variant: w1 frontend, fft_frontend_w1_ch (scalar copy) or fft_frontend_w1_chv "
+                     "(vector copy)")
 ap.add_argument("--variant", choices=("sync", "async-frontends", "async", "full"), default="async",
-                help="which kernels exchange data block by block (see the description above)")
+                help="which kernels exchange data block by block (see above)")
 ap.add_argument("--concat-two-groups", action="store_true",
-                help="join more than 8 shards in exactly two groups of up to 8 (catA_<l>, catB_<l>) and "
-                     "a 2-way root, as in the C4-24 and C3-24-K15 designs, whose pin files name these "
-                     "kernels. Implies a fan-in of 8")
+                help="join more than 8 shards in two groups (catA_<l>, catB_<l>) and a 2-way root, as in "
+                     "the C4-24 and C3-24-K15 designs. Implies a fan-in of 8")
 ap.add_argument("--sync-regroups-in", action="append", default=[], metavar="LAYER",
-                help="async variant: keep the synchronous save kernels in this layer (repeatable). The "
-                     "designs keep them in w1, whose asynchronous save kernels deadlock")
+                help="async variant: keep synchronous save kernels in this layer (repeatable); the "
+                     "designs do so in w1, whose asynchronous save kernels deadlock")
 ap.add_argument("--fft-reps", action="store_true",
-                help="set the repetition count of every DSP Library FFT kernel (blocks per inference) "
-                     "explicitly, which the compiler cannot infer once one side of an FFT is an "
-                     "asynchronous port")
+                help="set the repetition count of every FFT kernel explicitly, which the compiler cannot "
+                     "infer next to an asynchronous port")
 ap.add_argument("--io", choices=("plio", "gmio"), default="plio",
                 help="plio: file-fed ports for x86sim and aiesim; gmio: host-driven ports for the board")
 ap.add_argument("--in-fifo", type=int, default=512,
@@ -139,7 +111,7 @@ def pool_decl(N, C, name):
 def plan_of(nm):
     hdr = os.path.join(a.out, "data", f"{nm}_fft_shifts.h")
     if not os.path.exists(hdr):
-        sys.exit(f"{hdr} missing -- run gen_vectors.py --fft in {a.out} first")
+        sys.exit(f"{hdr} missing: run gen_vectors.py --fft in {a.out} first")
     t = open(hdr).read()
     nfft = int(re.search(rf"NFFT_{nm.upper()}\s*=\s*(\d+)", t).group(1))
     S = len(glob.glob(os.path.join(a.out, "data", f"{nm}_hfft_*-rtp.txt")))
@@ -153,7 +125,7 @@ def full_layer(s, K, prev):
     nm = f"w{2*s+1}"; U = nm.upper(); N = L(s); IN = 2 if s == 0 else F
     hdr = os.path.join(a.out, "data", f"{nm}_fft_shifts.h")
     if not os.path.exists(hdr):
-        sys.exit(f"{hdr} missing -- run gen_vectors.py --fft --nfft full --fft-layout cascade first")
+        sys.exit(f"{hdr} missing: run gen_vectors.py --fft --nfft full --fft-layout cascade first")
     t = open(hdr).read()
     NFFT = int(re.search(rf"NFFT_{U}\s*=\s*(\d+)", t).group(1))
     m = re.search(rf"OG_{U}\s*=\s*(\d+)", t)
@@ -161,12 +133,12 @@ def full_layer(s, K, prev):
         sys.exit(f"{hdr} has no OG_{U}: the weights are in the shard layout; "
                  "run gen_vectors.py --fft --nfft full --fft-layout cascade")
     OG = int(m.group(1)); G = F // OG
-    # inverse-transform windows the DSP Library gets wrong on the AI Engine (first block of the
-    # firing; x86 right): designs/test/fft_windows. Such a chain ends in fft_pw_cascade_last2 and
-    # two transforms of OG/2 blocks, each with its own save kernel.
+    # Inverse transforms the DSP Library computes wrongly on the AI Engine
+    # (designs/test/fft_windows): such a chain ends in fft_pw_cascade_last2, with two transforms
+    # of OG/2 blocks.
     BAD = {(1024, 4)}
-    # --save-max-samples / --out-split: more inverse transforms and save kernels per chain, each
-    # taking a share of the chain's output channels (fft_pw_cascade_last2 / last4)
+    # --save-max-samples and --out-split: more inverse transforms and save kernels per chain
+    # (fft_pw_cascade_last2 and last4)
     LASTS = {1: "fft_pw_cascade_last", 2: "fft_pw_cascade_last2", 4: "fft_pw_cascade_last4"}
     ok_split = lambda S: OG % S == 0 and (NFFT, OG // S) not in BAD
     forced = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.out_split}
@@ -188,11 +160,11 @@ def full_layer(s, K, prev):
                 sys.exit(f"data/{nm}_hcas_{c}_{g}-rtp.txt missing")
     NCH = max(1, N // 128); CH = N // NCH; SEG = OGS * CH
     ports.append(f"  port<direction::in> hcas_{nm}[{IN * G}], biases_{nm}[{NS}];")
-    mem.append(f"  // ---- {nm}: {IN}->{F} ch, {N} samples, K={K}, one block of NFFT={NFFT} per channel; "
+    mem.append(f"  // {nm}: {IN}->{F} ch, {N} samples, K={K}, one block of NFFT={NFFT} per channel; "
                f"{G} chain(s) of {IN} pointwise kernels x {OG} output channels")
-    body.append(f"\n    // ======== {nm} (full FFT convolution) ========")
+    body.append(f"\n    // {nm}: full-length FFT convolution")
     mem.append(f"  dsplib::fft_ifft_dit_1ch_graph<cint16, cint16, NFFT_{U}, 1, SF_{U}, 1, 0, NFFT_{U}> fwd_{nm}[{IN}];")
-    # ---- frontends: one block per input channel, into that channel's forward transform
+    # Frontends: one block per input channel, into the forward transform of that channel
     if s == 0:
         mem.append(f"  kernel front_{nm}[2];")
         FK = "fft_frontend_w1_chv" if a.w1_front == "vec" else "fft_frontend_w1_ch"
@@ -212,7 +184,7 @@ def full_layer(s, K, prev):
             body.append(f"    connect<stream> nf_{nm}_{c} ({prev}, front_{nm}_{c}.data_i); fifo_depth(nf_{nm}_{c}) = {a.in_fifo};")
             body.append(f"    connect<>(front_{nm}_{c}.out_blocks, fwd_{nm}[{c}].in[0]);")
     body.append(f"    for (unsigned c = 0; c < {IN}; c++) repetition_count(fwd_{nm}[c].getKernels()[0]) = 1;")
-    # ---- pointwise chains
+    # Pointwise chains
     incs.add("fft_pw_cascade.h")
     mem.append(f"  kernel pw_{nm}[{G}][{IN}];")
     IC = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.inv_casc}.get(nm, 1)
@@ -250,7 +222,7 @@ def full_layer(s, K, prev):
     else:
         mem.append(f"  fft_save_regroup_async_graph<{OGS}, {N}, {K}, NFFT_{U}, 1, {NCH}> sav_{nm}[{NS}];   // async: block in, chunk out")
     kcount += (2 if s == 0 else IN) + IN + G * IN + (IC + 1) * NS
-    # ---- concat over the chains: [NS][OGS][CH] per firing is [F][CH], the pool's layout
+    # Concat over the chains: [NS][OGS][CH] per firing is the [F][CH] layout of the pool
     if NS == 1:
         out = f"sav_{nm}[0].data_o"
     elif NS <= a.max_fanin:
@@ -304,8 +276,8 @@ for s in range(7):
         NCH = max(1, N // 128); CH = N // NCH; SEG = OPS * CH
         if F % S: sys.exit(f"{nm}: {F} channels not divisible by {S} shards")
         ports.append(f"  port<direction::in> hfft_{nm}[{S}], biases_{nm}[{S}];")
-        mem.append(f"  // ---- {nm}: {IN}->{F} ch, {N} samples, K={K}, NFFT={NFFT} (L={Lb}, {NB} blocks), {S} shards x {OPS} ch")
-        body.append(f"\n    // ======== {nm} (FFT) ========")
+        mem.append(f"  // {nm}: {IN}->{F} ch, {N} samples, K={K}, NFFT={NFFT} (L={Lb}, {NB} blocks), {S} shards x {OPS} ch")
+        body.append(f"\n    // {nm}: overlap-save FFT convolution")
         if s == 0:
             FWD = IN * NFFT
             mem.append(f"  kernel front_{nm}, s2s_{nm};")
@@ -382,7 +354,7 @@ for s in range(7):
       connect<parameter>(biases_{nm}[s], sav_{nm}[s].biases);{stk}
     }}""")
         kcount += 3 * S
-        # output concat: one n-way kernel, or groups of at most FAN shards joined by a root
+        # Output concat: one n-way kernel, or groups of at most FAN shards joined by a root
         FAN = 8 if a.concat_two_groups else a.max_fanin
         if a.concat_two_groups and S > 8:
             G = next(g for g in range(2, S + 1) if S % g == 0 and S // g <= 8)
@@ -395,8 +367,8 @@ for s in range(7):
     connect<>(catA_{nm}.data_o, root_{nm}.in[0]); connect<>(catB_{nm}.data_o, root_{nm}.in[1]);""")
             out = f"root_{nm}.data_o"; kcount += 3
         elif S == 1:
-            # one shard holds every output channel: its save kernel already emits the layer's
-            # [F][128] chunks, and concat_nway has no 1-way form
+            # One shard holds every output channel: its save kernel already emits [F][128]
+            # chunks, and concat_nway has no 1-way form
             out = f"sav_{nm}[0].data_o"
         elif S <= FAN:
             mem.append(f"  concat_nway_graph<{S}, {SEG}, {NCH}> cat_{nm};")
@@ -406,8 +378,8 @@ for s in range(7):
             G = next(g for g in range(2, S + 1) if S % g == 0 and S // g <= FAN)
             if G > FAN: sys.exit(f"{nm}: {S} shards need {G} concat groups; the root takes at most {FAN}")
             H_ = S // G
-            # The root is a vectorised concat_nway: a scalar concat_template root moved 12,288
-            # values per inference at about 7 instructions each and set the interval at ~70 us.
+            # The root is a vectorised concat_nway: a scalar concat_template root limited the
+            # interval.
             mem.append(f"  concat_nway_graph<{H_}, {SEG}, {NCH}> grp_{nm}[{G}];")
             mem.append(f"  concat_nway_graph<{G}, {H_ * SEG}, {NCH}> root_{nm};")
             body.append(f"""    for (unsigned s = 0; s < {S}; s++)
@@ -444,7 +416,7 @@ for s in range(7):
 FLAT = F * 8
 mem += ["  dense_w16_lut_graph layer_w16_0;", "  dense_w17_lut_graph layer_w17_0;", "  dense_w18_lut_graph layer_w18_0;"]
 kcount += 3
-body += [f"\n    // ======== dense head: {FLAT} inputs ========",
+body += [f"\n    // Dense head: {FLAT} inputs",
          f"    connect<> net_w16_in ({prev}, layer_w16_0.data_i);",
          "    connect<> net_w17_in (layer_w16_0.data_o, layer_w17_0.data_i);",
          "    connect<> net_w18_in (layer_w17_0.data_o, layer_w18_0.data_i);",
@@ -503,10 +475,9 @@ inc_lines = "\n".join(f'#include "{h}"' for h in sorted(incs))
 ASYNC_FRONT_INC = "" if SYNC_FRONTENDS else '\n#include "fft_frontend_ch_async_graph.h"'
 ASYNC_SAVE_INC = "" if SYNC_REGROUPS else '\n#include "fft_save_regroup_async_graph.h"'
 KIND = "full-length (one block per channel)" if FULL else "overlap-save"
-graph = f"""// radioml_top_graph.h -- {tag}: {F} filters, ALL convolutions as {KIND} FFT layers.
-// GENERATED by gen_fft_graph.py ({a.variant}) from {tag}/arch.json and data/*_fft_shifts.h. ~{kcount} kernels.
-// Shift constants come from data/<layer>_fft_shifts.h: build with --include=./data and keep
-// no other copy (a stale one wins silently).
+graph = f"""// {tag}: {F} filters, {KIND} FFT convolution.
+// Generated by gen_fft_graph.py ({a.variant}) from {tag}/arch.json and data/*_fft_shifts.h, about {kcount} kernels.
+// The shifts come from data/<layer>_fft_shifts.h (build with --include=./data).
 #pragma once
 #include <adf.h>
 #include "fft_ifft_dit_1ch_graph.hpp"
@@ -540,7 +511,7 @@ public:
   }}
 }};
 """
-app = f"""// radioml_top_app.cpp -- {tag}, ALL-FFT convolution ({a.variant}). GENERATED by gen_fft_graph.py.
+app = f"""// {tag}, FFT convolution ({a.variant}). Generated by gen_fft_graph.py.
 {"#define USE_PLIO 1" + chr(10) if a.io == "plio" else ""}#include <string>
 #include <cstdint>
 #include <fstream>

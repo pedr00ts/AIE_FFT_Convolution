@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""mcnemar_hw.py -- paired comparison of two board runs on the same frames (direct vs FFT).
+"""
+Paired comparison of two board runs on the same frames, such as direct and FFT.
 
     python3 analysis/mcnemar_hw.py results/frames/frames_12480.csv \
         results/board/out_full_d24_xe.txt results/board/out_full_d24_fft_rnd.txt
 
-For all frames and for SNR >= 0 dB: accuracy of each run, the frames only A gets right (b)
-and only B gets right (c), and the exact two-sided McNemar p-value (binomial test of b vs c).
+For all frames and for SNR >= 0 dB: the accuracy of each run, the frames only A gets right
+(b) and only B gets right (c), and the exact two-sided McNemar p-value.
 """
 import csv, math, sys
 import numpy as np

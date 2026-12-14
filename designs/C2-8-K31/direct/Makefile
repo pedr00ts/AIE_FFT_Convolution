@@ -1,14 +1,14 @@
-# C2-8-K31, direct design: the 8-filter network C2-8-K31, direct convolution, divided as {"w1":2,"w3":8} instances (the output channels per instance of C3-24-K31/direct).
-# Not built for the board: no placement file, so the compiler places the kernels.
+# C2-8-K31: direct convolution, {"w1":2,"w3":8} instances (the output channels per instance of
+# C3-24-K31/direct).
 #
-#   make gen        data/, the headers, graph and application from networks/C2-8-K31
-#                   (needs RADIOML_DATA with calib.hdf5)
-#   make x86all     functional simulation (PLIO, file-fed), then compare with the integer model
-#   make simall     timing simulation with profiling (per-kernel cycles)
-#   make timing     timing simulation without profiling, for the interval
-#   make hw         compile for the board: libadf.a with GMIO ports
+#   make gen      data/, headers, graph and application from networks/C2-8-K31 (needs
+#                 RADIOML_DATA)
+#   make x86all   functional simulation, compared with the integer model
+#   make simall   timing simulation with profiling
+#   make timing   timing simulation, for the interval
+#   make hw       board compile: libadf.a with GMIO ports
 #
-# PINS=<file.aiecst> compiles with a placement, e.g. one taken from a first build.
+# PINS=<file.aiecst> compiles with a placement.
 
 # The recipes pipe the tools through tee; pipefail keeps their exit status.
 SHELL       := /bin/bash
@@ -30,8 +30,7 @@ ifneq ($(PINS),)
 AIE_EXTRA   += --aie.constraints=$(abspath $(PINS))
 endif
 
-# Search order matters: the compiler looks in these folders, in this order, for headers and
-# for source() files, so the design's own copies in . and ./data come first.
+# Include path: the design's own copies in . and ./data come first.
 INCLUDES    := --include=. \
                --include=$(KERNELS)/conv1d_w1 \
                --include=$(KERNELS)/conv1d_template \

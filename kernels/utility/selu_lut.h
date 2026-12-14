@@ -1,12 +1,11 @@
-// selu_lut.h -- SELU for int16 pre-activations: exact integer multiply for x >= 0, host-built
-// lookup table for x < 0. Shared by dense_w16_lut and dense_w17_lut; it lives in utility/ so
-// there is exactly ONE copy (x86sim compiles all kernel sources into one translation unit,
-// so a helper defined in each kernel's .cpp would be a redefinition there).
+// SELU of int16 pre-activations: integer multiply for x >= 0, lookup table for x < 0.
+// Shared by dense_w16_lut and dense_w17_lut, in one copy, as x86sim compiles every kernel
+// into one translation unit.
 #pragma once
 #include <aie_api/aie.hpp>
 #include <cstdint>
 
-// SELU_SCALE * 2^30, rounded: exact to far below 1 LSB for any int16 input
+// SELU_SCALE * 2^30, rounded
 static constexpr int64_t SELU_LAMBDA_Q30 = 1128181595LL;
 
 template<unsigned NLUT>

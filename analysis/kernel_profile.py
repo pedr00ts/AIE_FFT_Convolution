@@ -1,25 +1,16 @@
 #!/usr/bin/env python3
-"""kernel_profile.py -- per-kernel instruction time per inference, each kernel named and given a
-layer and a stage.
+"""
+Instruction time per inference of every kernel, with its layer and stage.
 
-    cd designs/C4-24/fft-sync && make simall > cycles.txt        # a profiled simulation
     python3 ../../../analysis/kernel_profile.py --cycles cycles.txt \
         --mapped Work/reports/radioml_top_app_aie_mapped.aiecst --inferences 16 \
         --design C4-24_fft-sync --out kprof.csv
 
-Inputs
-  --cycles      the text that read_cycles.py prints for that tree's aiesimulator_output
-                (blocks "=== aiesimulator_output/profile_funct_C_R.xml ...")
-  --mapped      the same build's Work/reports/*_aie_mapped.aiecst (kernel -> core)
-  --inferences  inferences in the profiled run (the generators' --iterations, normally 16)
-Output CSV, one row per core: design, core, kernels on it, layer, stage, instruction time per
-inference (instructions x 0.8 ns / inferences), time and cycles inside run() per inference (include
-stalls inside run), and total cycles. Instructions are the compute measure: stream-fed kernels
-stall inside run(), so run() cycles overstate their work. A stage and a layer summary is printed.
-
-Stages: frontend, fwd_fft, scatter (s2s/scat: spectrum to the shards), pointwise (mac),
-inv_fft, save (save/regroup + bias + ReLU), concat (cat/root/catA/catB), framer (fr_wN),
-conv (direct conv layer), pool, dense.
+--cycles is the output of read_cycles.py for the build, --mapped its kernel placement and
+--inferences the inferences of the profiled run. One CSV row per core: kernels, layer,
+stage, instruction time per inference (0.8 ns per instruction), cycles inside run() per
+inference, and total cycles. Instruction time measures compute: stream-fed kernels stall
+inside run().
 """
 import argparse, collections, csv, json, re
 

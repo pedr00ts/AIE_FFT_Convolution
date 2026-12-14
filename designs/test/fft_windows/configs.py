@@ -1,6 +1,6 @@
-# (name, point size, blocks per firing, inverse?, shift[, cascade length]): the window sizes the
-# full designs use, with smaller windows of the same point sizes around them, and alternatives
-# for 4 x 1,024, which came out with its first block wrong on the AI Engine
+# (name, point size, blocks per firing, inverse?, shift[, cascade length]): the sizes of the
+# full-length designs, smaller windows of the same point sizes, and alternatives to 4 x 1,024,
+# whose first block came out wrong on the AI Engine
 ITER = 2
 
 def unpack(c):

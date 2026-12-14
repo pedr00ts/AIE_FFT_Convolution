@@ -1,14 +1,10 @@
-// dense_w16_lut.cpp -- first dense layer, SELU from a lookup table.
+// First dense layer, SELU from a lookup table.
 // Derived from the dense layers of the AMD RadioML reference design (MIT licence,
 // Copyright (C) 2024, Advanced Micro Devices, Inc.).
 //
-// The pre-activation is int16 with a fixed scale, so SELU is a fixed function of it:
-//   x >= 0 : y = round(SELU_SCALE * x)          -- exact integer multiply, Q30
-//   x <  0 : y = lut[min(-x, NLUT) - 1]         -- table built on the host by gen_vectors.py
-//            from float32 SELU; past NLUT the output has settled to its limit, so the
-//            last entry covers every larger negative input.
-// Evaluating expf in software took ~70% of the time of the layer; the table costs well
-// under a microsecond per inference.
+// SELU of the int16 pre-activation x:
+//   x >= 0: round(SELU_SCALE * x), an integer multiply
+//   x <  0: lut[min(-x, NLUT) - 1], a table written by gen_vectors.py
 
 #include <adf.h>
 #include <aie_api/aie.hpp>

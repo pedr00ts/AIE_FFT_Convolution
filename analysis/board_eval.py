@@ -1,33 +1,26 @@
 #!/usr/bin/env python3
 """
-board_eval.py -- the fixed frame set for on-board accuracy, and its scoring.
+Fixed frame sets for accuracy on the board, and their scoring.
 
-  1. Make the input file once (the same frames for every design):
+1. Make the input files once (the same frames for every design):
 
-     python3 analysis/board_eval.py make --eval $RADIOML_DATA/eval.hdf5 \
-         --calib designs/C4-24/direct/data/calib.json --per-cell 2 --out board_set
+    python3 analysis/board_eval.py make --eval $RADIOML_DATA/eval.hdf5 \
+        --calib designs/C4-24/direct/data/calib.json --per-cell 2 --out board_set
 
-     Writes board_set/data_iq_board.txt (int16, data_iq.txt format, N frames back to back)
-     and board_set/frames.csv (row, eval index, true class, SNR). 2 frames per
-     (class, SNR) cell = 24 x 26 x 2 = 1,248 frames, stratified like eval.hdf5 itself.
-     Frames are the first --per-cell of each cell's 20, so the choice is deterministic.
-     --per-cell 20 gives all 12,480 evaluation frames. results/frames/ holds the frames.csv
-     of both sets.
+   Writes board_set/data_iq_board.txt (int16 frames back to back) and board_set/frames.csv
+   (row, eval index, class, SNR). --per-cell 2 gives 1,248 frames, the first 2 of each class
+   and SNR; --per-cell 20 gives all 12,480. The input scale comes from data/calib.json of
+   the design, the same for every design.
 
-     The input scale comes from the design's data/calib.json (frozen at calibration), never
-     from these frames. All designs share one calibration subset, so their sc_iq should
-     be identical; the script prints it, and 'make' refuses if --check-calib files disagree.
+2. Score the output of one design after the board run:
 
-  2. After the board run, score one design's output:
+    python3 analysis/board_eval.py score --frames results/frames/frames_12480.csv \
+        --got results/board/out_full_d24_xe.txt --preds results/model/quant_C4-24_preds.npz \
+        --impl direct
 
-     python3 analysis/board_eval.py score --frames results/frames/frames_12480.csv \
-         --got results/board/out_full_d24_xe.txt --preds results/model/quant_C4-24_preds.npz \
-         --impl direct
-
-     --got: the host's output, 24 int16 values per inference (any whitespace layout).
-     --preds: quant_eval.py's _preds.npz for that network (int16 model predictions on all
-     12,480 eval frames, in eval.hdf5 order). Reports agreement with the int16 model
-     (overall and SNR >= 0 dB), accuracy against the labels, and lists the mismatches.
+   --got is the host output (24 int16 values per inference) and --preds the predictions of
+   quant_eval.py. Reports the agreement with the integer model, the accuracy and the
+   mismatches.
 """
 import argparse, csv, json, sys
 import numpy as np
@@ -41,7 +34,7 @@ def cmd_make(a):
     for other in a.check_calib:
         s2 = json.load(open(other))["sc_iq"]
         if abs(s2 - sc) > 1e-12 * abs(sc):
-            sys.exit(f"sc_iq differs: {a.calib} {sc:.9e} vs {other} {s2:.9e} -- one input file per design needed")
+            sys.exit(f"sc_iq differs: {a.calib} {sc:.9e} vs {other} {s2:.9e}: one input file per design needed")
     with h5py.File(a.eval, "r") as f:
         X = f["X"][:].astype(np.float32)
         true = np.argmax(f["Y"][:], axis=1)
@@ -106,7 +99,7 @@ def cmd_score(a):
         for r in bad[:40]:
             print(f"    {r:5d} {ev[r]:6d} {snr[r]:4d} dB  {got[r]:2d} {model[r]:2d} {true[r]:2d}")
         if (snr[bad] >= 0).any():
-            print("  WARNING: mismatches at SNR >= 0 dB -- not the expected near-tie behaviour; check RTPs/layout")
+            print("  WARNING: mismatches at SNR >= 0 dB; check the RTPs and layouts")
 
 
 ap = argparse.ArgumentParser()

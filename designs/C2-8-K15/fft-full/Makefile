@@ -1,21 +1,17 @@
-# C2-8-K15, Full FFT design: the 8-filter network C2-8-K15 with every convolution as a full-length
-# FFT layer, one block per channel (NFFT >= samples + K - 1) and 16-bit spectra. Per layer: a
-# frontend and forward transform per input channel, chains of fft_pw_cascade kernels (one per
-# input channel) summing over the input channels on the cascade, one inverse transform and
-# save kernel per chain, and the concat. No merge kernel, no spectrum broadcast stream, and
-# every buffer between stages is double-buffered (see generate/gen_fft_graph.py --variant full).
-# Not built for the board: no placement file, so the compiler places the kernels.
+# C2-8-K15: full-length FFT convolution, one block per channel
+# (NFFT >= samples + K - 1) and 16-bit spectra (generate/gen_fft_graph.py --variant full).
 #
-#   make gen        data/, the headers, graph and application from networks/C2-8-K15
-#                   (needs RADIOML_DATA with calib.hdf5)
-#   make x86all     functional simulation (PLIO, file-fed), then compare with the integer model
-#   make simall     timing simulation with profiling (per-kernel cycles)
-#   make timing     timing simulation without profiling, for the interval
-#   make hw         compile for the board: libadf.a with GMIO ports
+#   make gen      data/, headers, graph and application from networks/C2-8-K15 (needs
+#                 RADIOML_DATA)
+#   make x86all   functional simulation, compared with the integer model
+#   make simall   timing simulation with profiling
+#   make timing   timing simulation, for the interval
+#   make hw       board compile: libadf.a with GMIO ports
 #
-# PINS=<file.aiecst> compiles with a placement, e.g. one taken from a first build.
+# Every target compiles with the kernel placement in placement.aiecst; PINS= leaves it to
+# the compiler.
 #
-# DSPLIB_ROOT must point at the dsp folder of the AMD Vitis Libraries 2024.2.
+# DSPLIB_ROOT: the dsp folder of the AMD Vitis Libraries 2024.2.
 
 REPO        ?= ../../..
 KERNELS     ?= $(REPO)/kernels
@@ -33,8 +29,7 @@ ifneq ($(PINS),)
 AIE_EXTRA   += --aie.constraints=$(abspath $(PINS))
 endif
 
-# Search order matters: the compiler looks in these folders, in this order, for headers and
-# for source() files, so the design's own copies in . and ./data come first.
+# Include path: the design's own copies in . and ./data come first.
 INCLUDES    := --include=. \
                --include=./data \
                --include=$(KERNELS)/utility \

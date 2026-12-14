@@ -1,8 +1,7 @@
 #include "concat_template.h"
 #include <aie_api/aie.hpp>
 
-// Append concat (channel-major layouts): copy the whole A window then the whole B window.
-// Raw-pointer scalar copy via .data() -- exact for ANY ELEMENTS_PER_TILE, any datatype.
+// Appends window B after window A (channel-major), with scalar copies.
 template <unsigned ELEMENTS_PER_TILE, typename TT_DATA>
 void concat_template<ELEMENTS_PER_TILE, TT_DATA>::run(
     input_buffer<TT_DATA>& in_A, input_buffer<TT_DATA>& in_B, output_buffer<TT_DATA>& out)

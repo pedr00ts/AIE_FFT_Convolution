@@ -10,7 +10,7 @@ void fft_frontend_w1_chv<NSAMP, K, NFFT, CSEL>::run(input_buffer<int16>& __restr
     int16* blk = reinterpret_cast<int16*>(out_block.data());
     const aie::vector<int16, VEC> vz = aie::zeros<int16, VEC>();
 
-    // zeros: the vectors before J0 and after J1 (the signal's edge samples go in below)
+    // Zeros before J0 and after J1
     for (unsigned j = 0; j < J0; j++)
         aie::store_v(blk + VEC * j, vz);
     for (unsigned j = J1 + 1; j < NV; j++)
@@ -19,7 +19,7 @@ void fft_frontend_w1_chv<NSAMP, K, NFFT, CSEL>::run(input_buffer<int16>& __restr
         aie::store_v(blk + VEC * j, vz);
     }
 
-    // whole vectors: the channel's values land on the even (real) lanes; odd lanes set to 0
+    // Whole vectors: the samples on the even (real) lanes, zeros on the odd lanes
     const aie::mask<VEC> imag = aie::mask<VEC>::from_uint32(0xAAAAu);
     const int16* src = in + VEC * J0 - 2 * SKEW + CSEL;
     for (unsigned j = J0; j <= J1; j++)
@@ -30,7 +30,7 @@ void fft_frontend_w1_chv<NSAMP, K, NFFT, CSEL>::run(input_buffer<int16>& __restr
         src += VEC;
     }
 
-    // the samples of the two partial vectors at the signal's edges
+    // The samples of the two partial vectors at the edges
     for (unsigned k = SKEW; k < 8 * J0; k++)
         blk[2 * k] = in[2 * (k - SKEW) + CSEL];
     for (unsigned k = 8 * (J1 + 1); k < SKEW + NSAMP; k++)

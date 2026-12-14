@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""mcnemar_model.py -- paired exact McNemar of a board run against its int16 model (same frames).
+"""
+Paired exact McNemar test of a board run against its integer model, on the same frames.
 
     python3 analysis/mcnemar_model.py --frames results/frames/frames_12480.csv \
         --preds results/model/quant_C3-24-K15_preds.npz --impl fft results/board/out_full_f24_fft_rnd.txt
 
-For each board output file: accuracy of board and model, frames only the model gets right (b),
-only the board gets right (c), exact two-sided McNemar p (binomial test of b vs c), for all
-frames and for SNR >= 0 dB. Same p as mcnemar_hw.py and quant_eval.mcnemar_p.
+For each output file, for all frames and for SNR >= 0 dB: the accuracy of the board and of
+the model, the frames only the model gets right (b) and only the board (c), and the p-value.
 """
 import argparse, csv, math
 import numpy as np

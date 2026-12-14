@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""snr_table.py -- per-SNR accuracy of several board runs, one CSV.
+"""
+Accuracy per SNR of several board runs, as one CSV.
 
     python3 analysis/snr_table.py --frames results/frames/frames_12480.csv --out board_snr.csv \
         C4-24_direct=results/board/out_full_d24_xe.txt  C4-24_fft=results/board/out_full_d24_fft_rnd.txt \
         C3-24-K15_direct=results/board/out_full_f24_xe.txt  C3-24-K15_fft=results/board/out_full_f24_fft_rnd.txt
 
-One row per SNR (and a final "all" row): number of frames, then each design's accuracy in %.
+One row per SNR and a final "all" row: the number of frames, then the accuracy of each design.
 """
 import argparse, csv
 import numpy as np

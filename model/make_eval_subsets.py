@@ -1,23 +1,14 @@
 #!/usr/bin/env python3
 """
-make_eval_subsets.py -- stratified, held-out calibration and evaluation subsets of RadioML.
+Draw the calibration and evaluation subsets of RadioML from the held-out test split.
 
     python3 model/make_eval_subsets.py --n-eval 20 --n-calib 1 --out-dir $RADIOML_DATA
 
-Writes calib.hdf5 (624 frames) and eval.hdf5 (12,480 frames), each with X, Y, Z and the
-index of every frame in GOLD_XYZ_OSC.0001_1024.hdf5. These are the subsets of the
-dissertation, drawn with the default seed, 2026.
-
-HELD-OUT
-train.py splits the full dataset 80/20 with train_test_split(test_size=0.2,
-random_state=42), whatever its --subsample, and both subsets are drawn only from the 20%
-test part, so no network was trained on any of their frames.
-
-STRATIFIED
-Every (class, SNR) cell gets exactly n-calib calibration frames and n-eval evaluation
-frames, and the two subsets share no frame. Calibration therefore covers every class at
-every SNR, so the input scale and the shifts of every layer see the largest signals of
-every class.
+Writes calib.hdf5 (624 frames) and eval.hdf5 (12,480 frames), each with X, Y, Z and the index
+of every frame in GOLD_XYZ_OSC.0001_1024.hdf5. Both come from the 20% test split of train.py
+(train_test_split with random_state=42), so no network was trained on them. Every class and
+SNR gets n-calib and n-eval frames, with no frame in both. The default seed, 2026, gives the
+subsets of the dissertation.
 """
 import argparse, os
 import numpy as np

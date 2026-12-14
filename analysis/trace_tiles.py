@@ -1,19 +1,12 @@
 #!/usr/bin/env python3
-r"""
-trace_tiles.py -- the --tiles list for vcd_tiles.py gantt, from a build's own placement.
+"""
+Write the --tiles list for vcd_tiles.py gantt from the placement of a build.
 
     python3 trace_tiles.py Work/temp/radioml_top_app_aie_mapped.aiecst trace_lat_present.txt > tiles.txt
 
-trace_lat_present.txt is the output of
-    vcd_tiles.py list trace_lat.vcd --match 'cm\.event_trace\.event28_active$'
-and says which tiles the trace has. The placement counts core rows from 0 while the simulator
-names array rows from 1 (row 0 is the shim): the offset that matches the most kernels is used,
-and reported on stderr.
-
-One entry per kernel, col_row=label, ordered layer by layer and in dataflow order inside a
-layer: frontend (fr_/front_), forward FFT, convolution or pointwise kernels, inverse FFT, save,
-concat; pools and dense layers are layers of their own. Labels drop the aie_dut.dut. prefix and
-the .kk / .FFTwinproc.m_fftKernels[0] suffixes.
+trace_lat_present.txt lists the tiles in the trace (vcd_tiles.py list). The placement counts
+core rows from 0 and the simulator from 1; the offset that matches the most kernels is used.
+One entry per kernel, col_row=label, in dataflow order within each layer.
 """
 import json, re, sys
 

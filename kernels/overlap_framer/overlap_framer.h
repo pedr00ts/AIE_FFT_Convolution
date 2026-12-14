@@ -1,35 +1,15 @@
-// overlap_framer.h -- give each firing of a direct convolution its right-hand neighbours.
-//
-// The direct conv kernels split a layer's sequence into firings. A firing's input buffer
-// holds only its own samples, so conv1d_w1 / conv1d_template zero-pad the right edge of every
-// firing, which differs from the trained network's continuous 'same' convolution at each
-// internal boundary ((K-1)/2 wrong outputs per boundary). These framers sit in front of the
-// _xe conv kernels and append, after each firing's payload, the first 16 samples of the NEXT
-// firing (zeros after the last firing of an inference). The conv kernels' left context is
-// already exact (left_ctx), so with this the whole layer is exact.
-//
-// Both framers have a buffer input and a STREAM output: a stream kernel may write a different
-// amount in different firings, which is what lets framer_blk emit a firing's context as soon
-// as the next block arrives, without holding any data back.
-//
-//   framer_w1<NIN, NWIN>   in front of conv1d_w1_xe. Input: one whole frame of NIN int16
-//                          (interleaved I/Q), once per inference. Output: NWIN windows of
-//                          NIN/NWIN payload + 32 context int16 (16 IQ pairs), back to back.
-//
-//   framer_blk<C, BL, NB, BPW>  in front of conv1d_template_xe. STREAM input: the producer's
-//                          (a pool's) blocks of C channels x BL samples, channel-major, NB per
-//                          inference, arriving in order. BUFFER output, one per conv firing
-//                          (repetition NB/BPW): blocks f*BPW .. f*BPW+BPW-1 unchanged, then
-//                          C x 16 context values (channel-major) = the first 16 samples of block
-//                          (f+1)*BPW of every channel, zeros for the last firing. That is exactly
-//                          conv1d_template_xe's input layout. The look-ahead block is read into
-//                          `held` and becomes the next firing's first payload block, so firing f
-//                          reads 3 blocks (f = 0), 2, ..., or 1 (last) from the stream: a stream
-//                          input may take a different amount per firing.
-//                          Why a buffer output: the design multicasts a BUFFER output (the
-//                          pool's) to the 24 conv instances through the stream switch; a
-//                          kernel STREAM output feeding 24 buffer inputs exceeded the framer's
-//                          128 KB memory limit at compile time (aiecompiler 77-21910).
+// Framers that give each firing of a direct convolution the samples after it.
+// Without them the right edge of every firing is zero-padded, which differs from the
+// network's 'same' convolution at each boundary between firings. The framers append the
+// first 16 samples of the next firing (zeros after the last) to each firing's payload.
+//   framer_w1<NIN, NWIN>        before conv1d_w1_xe. Buffer in: one frame of NIN int16, I/Q
+//                               interleaved. Stream out: NWIN windows of NIN/NWIN + 32 int16.
+//   framer_blk<C, BL, NB, BPW>  before conv1d_template_xe. Stream in: NB blocks of C x BL per
+//                               inference. Buffer out, once per conv firing: BPW blocks, then
+//                               C x 16 context values. The look-ahead block is kept for the
+//                               next firing.
+// framer_blk's output is a buffer: a stream output feeding 24 buffer inputs exceeded the
+// framer's memory limit at compile time.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

@@ -2,9 +2,8 @@
 #include <adf.h>
 using namespace adf;
 
-// Concatenates two equal-size input windows (A then B) into one output window of 2x size.
-// Templated on the element type so ONE kernel serves int16 (RadioML) and int8 (MobileNet).
-// TT_DATA defaults to int16 so existing RadioML instantiations concat_template<N> are unchanged.
+// Concatenates two equal-size windows (A then B) into one window of twice the size.
+// TT_DATA defaults to int16.
 template <unsigned ELEMENTS_PER_TILE, typename TT_DATA = int16>
 class concat_template {
 public:

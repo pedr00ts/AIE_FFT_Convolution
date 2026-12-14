@@ -22,8 +22,8 @@ def srs_sym(a, s):                              # round half away from zero, the
     r = np.sign(a) * ((np.abs(a) + (1 << (s - 1))) >> s)
     return np.clip(r, -32768, 32767)
 
-# ---- cascade chain: 3 input channels, 2 outputs, 64 bins; |X|,|H| <= 9000 and SM = 12 make
-# some outputs exceed int16, so the saturation behaviour shows
+# Cascade chain: 3 input channels, 2 outputs, 64 bins; |X|, |H| <= 9000 and SM = 12, so some
+# outputs saturate
 X = cplx((ITER, IN, NFFT), 9000); H = cplx((IN, OG, NFFT), 9000)
 for c in range(IN):
     plio(f"data/x{c}.txt", inter(X[:, c, :]))
@@ -35,10 +35,10 @@ plio("data/gold_chain_h0.txt", inter((re + 1j * im)[:, :OG // 2, :]))     # fft_
 plio("data/gold_chain_h1.txt", inter((re + 1j * im)[:, OG // 2:, :]))     # out[1]
 print(f"chain: {np.mean((np.abs(np.real(acc)) >= 32767.5 * 2**SM) | (np.abs(np.imag(acc)) >= 32767.5 * 2**SM)):.1%} of outputs saturate")
 
-# ---- inverse FFT, 4 blocks of 1,024 per firing (no expected file: x86 against aiesim)
+# Inverse FFT, 4 blocks of 1,024 per firing (compared between x86 and aiesim only)
 plio("data/xf.txt", inter(cplx((ITER, 4 * 1024), 2000)))
 
-# ---- frontend, one channel (CH_OFF = 1 of 2), 128 samples, K = 7, NFFT = 256, chunks of 64
+# Frontend: one channel (CH_OFF = 1 of 2), 128 samples, K = 7, NFFT = 256, chunks of 64
 NS, K, NF, CHK = 128, 7, 256, 64
 xs = rng.integers(-3000, 3001, (ITER, 2, NS))
 stream = []
@@ -50,7 +50,7 @@ plio("data/fin.txt", stream)
 blk = np.zeros((ITER, NF), dtype=np.complex128); blk[:, (K - 1) // 2:(K - 1) // 2 + NS] = xs[:, 1, :]
 plio("data/gold_front.txt", inter(blk))
 
-# ---- save kernel, 4 output channels, one block of 256, 128 samples, one chunk
+# Save kernel: 4 output channels, one block of 256, 128 samples, one chunk
 vb = cplx((ITER, 4, NF), 3000); b = rng.integers(-500, 501, 4)
 plio("data/vin.txt", inter(vb))
 np.savetxt("data/bv.txt", b, fmt="%d")

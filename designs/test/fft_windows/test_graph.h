@@ -1,6 +1,6 @@
-// test_graph.h -- DSP Library FFTs at the point sizes and blocks per firing of the full designs,
-// each on its own PLIO ports, to compare the x86 and AI Engine simulations (compare.py).
-// GENERATED from configs.py by gen_graph.py (make test) -- edit configs.py
+// DSP Library FFTs at the point sizes and blocks per firing of the full-length designs, each
+// on its own PLIO ports, to compare the x86 and AI Engine simulations (compare.py).
+// Generated from configs.py by gen_graph.py (make test); edit configs.py.
 #pragma once
 #include <adf.h>
 #include "fft_ifft_dit_1ch_graph.hpp"

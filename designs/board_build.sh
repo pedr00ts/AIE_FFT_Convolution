@@ -1,26 +1,21 @@
 #!/usr/bin/env bash
-# board_build.sh -- the SD card image of each design for the VCK190, the Chapter 4 flow in one go.
+# Build the SD card image of each design for the VCK190.
 #
 #   cd designs
 #   FRAMES=<board_set> FULL_FRAMES=<board_set_full> XRT_INCLUDE=<XRT>/src/runtime_src/core/include \
-#     ./board_build.sh C3-8/direct C3-8/fft-full-s1024 ...
+#     ./board_build.sh C3-8/direct C3-8/fft-full ...
 #
-# Run it in the shell set up for system/Makefile: YOCTO_ARTIFACTS and PLATFORM_REPO_PATHS set,
-# the SDK environment sourced first, then Vitis. It checks those before starting. Per design D:
-#   1. the board compile, make hw (GMIO ports). Before it, D's last timing-simulation placement
-#      (Work/temp/radioml_top_app_aie_mapped.aiecst) is kept as D/placement_sim.aiecst, as make hw
-#      overwrites Work/.
-#   2. if the compiler fails, again with that placement minus its PLIO port locations
-#      (analysis/free_layer_placement.py --drop-io -> D/placement_board.aiecst). PLACE_FIRST=1
-#      tries that placement first and the compiler's own placement second; BOARD_TRIES="sim"
-#      (or "none") makes only that attempt.
-#   3. Overlap-save FFT designs (not the full-length ones, whose simulations all ran with such
-#      blocks): generate/pin_regroups.py on the build's Map_Report.csv (in D). If a save kernel's
-#      input block ends at the last byte of a tile (the board deadlock of Chapter 4), it pins
-#      them in the app and the compile is repeated with the same placement.
+# Run it in the shell set up for system/Makefile (YOCTO_ARTIFACTS and PLATFORM_REPO_PATHS set,
+# the SDK environment and then Vitis sourced). For each design D:
+#   1. make hw, keeping D's last simulation placement as D/placement_sim.aiecst
+#   2. if that fails, again with that placement without its PLIO locations
+#      (placement_board.aiecst); PLACE_FIRST=1 tries it first, BOARD_TRIES=sim or none limits
+#      the attempts
+#   3. for overlap-save FFT designs, generate/pin_regroups.py, and a rebuild if it pinned any
+#      save-kernel buffer
 #   4. system/Makefile: frames, host-src, hosts, sd -> system/build/D/sd_card/sd_card.img
-# A design that fails a step is reported and the next one starts. Logs: D/board_*.out and
-# system/build/D/*.log. A summary line per design goes to BOARD_LOG (default board_<time>.log).
+# A failed design is reported and the next one starts. Logs: D/board_*.out, system/build/D/*.log
+# and one summary line per design in BOARD_LOG (default board_<time>.log).
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
 : "${FRAMES:?set FRAMES (board_eval.py make --per-cell 2 output folder)}"
@@ -28,8 +23,8 @@ cd "$(dirname "$0")" || exit 1
 : "${XRT_INCLUDE:?set XRT_INCLUDE}"
 : "${YOCTO_ARTIFACTS:?set YOCTO_ARTIFACTS (the folder holding sdk/ and xilinx-versal-common-v2024.2/)}"
 : "${PLATFORM_REPO_PATHS:?set PLATFORM_REPO_PATHS (the folder holding xilinx_vck190_base_202420_1/)}"
-# The SDK environment can export a SYSROOT baked in on the machine that built the SDK; the host
-# programs are compiled against this one, passed on the command line so it always wins.
+# The SDK environment can export a SYSROOT from the machine that built the SDK; the host
+# programs use this one, passed on the command line.
 SYSROOT_LOCAL="$YOCTO_ARTIFACTS/sdk/sysroots/cortexa72-cortexa53-xilinx-linux"
 for f in "$SYSROOT_LOCAL" "$YOCTO_ARTIFACTS/xilinx-versal-common-v2024.2/rootfs.ext4" \
          "$PLATFORM_REPO_PATHS/xilinx_vck190_base_202420_1/xilinx_vck190_base_202420_1.xpfm" \
@@ -69,11 +64,11 @@ for d in "$@"; do
   done
   if [ -z "$ok" ]; then say "$d: FAILED to compile for the board"; continue; fi
   if grep -q "fft_pw_cascade" "$d/radioml_top_graph.h" 2>/dev/null; then
-    # full-length FFT designs: every simulated build ran with save blocks at the end of a tile
-    # (the w1 pair fills its tile), so the Chapter 4 deadlock does not reach these save kernels
+    # Full-length FFT designs: every simulated build ran with save buffers at the end of a tile,
+    # so the overlap-save deadlock does not affect them
     say "$d: full-length FFT design, save blocks left where the compiler put them"
   elif grep -q "sav_w" "$d/radioml_top_graph.h" 2>/dev/null; then
-    # the compiler writes Map_Report.csv into the design folder
+    # The compiler writes Map_Report.csv into the design folder
     if ! out=$(cd "$d" && python3 ../../../generate/pin_regroups.py Map_Report.csv radioml_top_app.cpp 2>&1); then
       echo "$out" | tail -3 | sed 's/^/      /' | tee -a "$BOARD_LOG"
       say "$d: FAILED: pin_regroups.py could not check the save blocks"; continue

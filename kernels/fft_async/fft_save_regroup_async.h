@@ -1,20 +1,9 @@
-// fft_save_regroup_async.h -- fft_save_regroup with per-block input and per-chunk output.
-//
-// fft_save_regroup takes all NBLOCKS of the inference in one input window and writes all
-// NCHUNK output chunks into one output window, so nothing leaves it until the last
-// inverse FFT has finished, and the w1 instance's 18 KB input cannot be double-buffered.
-// Here both data ports are asynchronous:
-//   in  : input_async_buffer  of ONE block  (OUT_CH*NFFT cint16), NBLOCKS acquires/firing
-//   out : output_async_buffer of ONE chunk  (OUT_CH*CHUNK int16, [c][CHUNK]), NCHUNK acquires
-// The kernel walks the output in time order (16-sample vectors, all channels), holding one
-// input block and one output chunk at a time, and releases each as soon as it is done.
-// A vector that straddles two blocks takes its first lanes from the last 16 samples of the
-// held block before that block is released (no load past the block's end), and the rest
-// from the next block. Each chunk is released when its last vector is stored, which can
-// be part-way through a block (L is never a multiple of 128).
-//
-// Output values are IDENTICAL to fft_save_regroup: same discard, bias, ReLU, same
-// chunk-major layout; the downstream concat sees the same [OUT_CH][CHUNK] per firing.
+// fft_save_regroup with per-block input and per-chunk output.
+// Both data ports are asynchronous: each block is released once used and each chunk once
+// written, so the 18 KB input of w1 is never held at once.
+//   in : one block (OUT_CH * NFFT cint16), NBLOCKS acquires per firing
+//   out: one chunk (OUT_CH * CHUNK int16, [c][CHUNK]), NCHUNK acquires per firing
+// The outputs equal those of fft_save_regroup.
 #pragma once
 #include <adf.h>
 #include <aie_api/aie.hpp>

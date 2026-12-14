@@ -1,8 +1,8 @@
-# fft_windows -- DSP Library FFTs at the point sizes and blocks per firing of the full designs,
-#   each on its own PLIO ports (configs.py); compare.py compares x86 with aiesim block by block.
+# DSP Library FFTs at the point sizes and blocks per firing of the full-length designs, each
+# on its own PLIO ports (configs.py); compare.py compares x86 with aiesim block by block.
 #
 #   make test      data, x86 simulation, AI Engine compile and simulation, comparison
-#   make compare   only the comparison of the last runs
+#   make compare   comparison of the last runs only
 REPO        ?= ../../..
 KERNELS     ?= $(REPO)/kernels
 DSPLIB_ROOT ?= /tools/Xilinx/Model_Composer/2024.2/tps/xf_dsp

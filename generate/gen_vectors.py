@@ -1,27 +1,20 @@
 #!/usr/bin/env python3
 """
-gen_vectors.py -- weights, biases, shifts, lookup tables and test vectors of a trained
-network (networks/<name>), for one design.
+Write the weights, biases, shifts, lookup tables and test vectors of a trained network for
+one design: data/, act_shifts_top.h, arch_top.h and the dense headers of the design.
 
-Run it in the design directory; it writes data/, act_shifts_top.h, arch_top.h and the
-design's copies of the dense headers:
+Run it in the design folder:
 
-    # direct design: per-instance weight shards for this division
+    # direct design: the weights of each instance
     GV_SUBSET=$RADIOML_DATA/calib.hdf5 python3 generate/gen_vectors.py \
         --run networks/C4-24 --instances '{"w1":2,"w3":24,"w5":12,"w7":6}'
-    # FFT design: also the transformed weights (H shards) and the shift headers
+    # FFT design: also the transformed weights and the shift headers
     GV_SUBSET=$RADIOML_DATA/calib.hdf5 python3 generate/gen_vectors.py --run networks/C4-24 --fft
 
-The calibration is quant_eval.calibrate() itself, so the shifts, biases and FFT block sizes
-of a design are exactly those the integer model used when it scored the network.
-  * the architecture comes from arch.json: filter count, convolution stages, kernel sizes
-  * the weights come from weights/*_f32.npy, so TensorFlow is not needed
-  * convolutions round half away from zero, as the AIE kernels do
-  * dense_w16 takes filters x 8 inputs
-  * --fft writes <layer>_hfft_<s>-rtp.txt and <layer>_fft_shifts.h for every convolution
-  * --fft --nfft full --fft-layout cascade writes, instead of the shards, the transformed
-    weights of each pointwise kernel of a full-convolution layer (gen_fft_graph.py --variant
-    full): <layer>_hcas_<c>_<g>-rtp.txt, input channel c, output group g, [o][bin]
+The calibration is quant_eval.calibrate(), so the shifts, biases and FFT block sizes are those
+the integer model used. The weights come from weights/*_f32.npy, so TensorFlow is not needed.
+--fft --nfft full --fft-layout cascade writes the weights of each pointwise kernel of a
+full-length layer instead: <layer>_hcas_<c>_<g>-rtp.txt (input channel c, output group g).
 """
 import argparse, glob, json, math, os, re, sys
 import numpy as np, h5py
@@ -55,7 +48,7 @@ arch = json.load(open(os.path.join(a.run, "arch.json")))
 F, DH = arch["filters"], arch["dense"]
 INST = json.loads(a.instances); SHARDS = json.loads(a.fft_shards)
 
-# ---------------------------------------------------------------- weights (no TF)
+# Weights
 def wload(name):
     base = os.path.join(a.run, "weights", name)
     return (np.load(base + "_weights_f32.npy").astype(np.float64),
@@ -71,7 +64,7 @@ dense = [wload(n) for n in ("dense_w16", "dense_w17", "dense_w18")]
 FLAT = F * 8
 assert dense[0][0].shape[0] == FLAT, f"dense_w16 input {dense[0][0].shape[0]} != {FLAT}"
 
-# ---------------------------------------------------------------- calibration frames
+# Calibration frames
 with h5py.File(subset, "r") as f:
     n = int(os.environ.get("GV_NITER", f["X"].shape[0]))
     X = f["X"][:n].astype(np.float64)
@@ -82,7 +75,7 @@ print(f"{a.run}: filters {F}, kernels {arch['kernels']}, dense {DH}; "
 nfl = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in a.nfft_layer}
 sc_in, plan, dplan = Q.calibrate(stages, dense, X, a.nfft, a.headroom, nfl)
 
-# ---------------------------------------------------------------- direct chain
+# Direct chain
 os.makedirs("data", exist_ok=True)
 q_in = np.clip(np.round(X / sc_in), Q.I16MIN, Q.I16MAX).astype(np.int64)
 cur = q_in
@@ -108,7 +101,7 @@ for i, d in enumerate(dplan):
 for nm, d in zip(("w16", "w17", "w18"), dplan):
     print(f"  {nm:>4s} ACT_SHIFT={d['ACT']:<2d} SCALE_ACT={d['sc']:.4e}")
 
-# reference: the float network, with its float softmax
+# Reference: the float network
 def float_probs(Xf):
     cur = Xf
     for st in stages:
@@ -125,18 +118,15 @@ def float_probs(Xf):
     return e / e.sum(1, keepdims=True)
 probs = float_probs(X)
 print(f"\nint16 direct argmax vs float: {100*np.mean(np.argmax(probs,1) == pred_int):.1f}% of {N}")
-# Per-frame predictions of the numpy models, for compare_radioml_top.py: the AIE output
-# should match the int16 model of its own implementation almost exactly, which is a far
-# tighter check than agreement with float.
+# Predictions of the models for each frame, for compare_radioml_top.py
 np.savetxt("data/pred_float.txt", np.argmax(probs, 1), fmt="%d")
 np.savetxt("data/pred_direct.txt", pred_int, fmt="%d")
 
-# ---------------------------------------------------------------- data files
+# Data files
 np.savetxt("data/data_iq.txt", q_in.reshape(-1, 4), fmt="%d %d %d %d")
 np.savetxt("data/data_o.txt", np.clip(np.round(probs * 32767), 0, 32767).astype(np.int64).reshape(-1, 4),
            fmt="%d %d %d %d")
-# Portable paths: the subset through $RADIOML_DATA when it lies there, the network by its
-# folder under the repository.
+# Paths relative to $RADIOML_DATA and to the repository
 _rd = os.environ.get("RADIOML_DATA")
 _sub = os.path.abspath(subset)
 if _rd and os.path.dirname(_sub) == os.path.abspath(_rd):
@@ -147,9 +137,7 @@ open("data/calib.json", "w").write(json.dumps(
 
 def save(path, arr): np.savetxt(path, np.asarray(arr).astype(np.int64).reshape(-1, 1), fmt="%d")
 
-# Remove shards from any previous split first: a stale w3_weights_11 next to a fresh 8-way
-# set is harmless, but a graph built for one split reading shards cut for another loads
-# garbage weights silently (read_file does not check file length).
+# Remove the shards of any previous split: read_file does not check file lengths.
 import glob
 for p in plan:
     if p["kind"] == "conv":
@@ -175,15 +163,10 @@ def pack_cyclic_sg16(w_q, n_in, n_out):
         for i in range(n_in):
             res[sg*n_in*16 + i*16: sg*n_in*16 + i*16 + 16] = np.diag(np.roll(tmp, -i, axis=1))
     return res
-# Row order of dense_w16 must match the order the AIE actually delivers the flattened
-# features in. Keras (and the numpy model) flatten time-major: row t*F + k.
-# On the AIE, the LAST convolution runs in C = L/128 firings of 128 samples per channel and
-# emits each firing node-major ([F][128]). A following CONVOLUTION would reassemble the
-# chunks (its s0/s1 read), but POOLS do not reorder: they pair neighbours within each
-# channel's run. So when only pools follow the last conv, the flatten arrives CHUNK-MAJOR:
-# row (c, k, t') = c*(F*T/C) + k*(T/C) + t', with t = c*(T/C) + t'.  C = 1 (C4-24: last conv
-# w7 at 128 samples) gives plain node-major; C = 2 for C3-24-K15 (last conv w5
-# at 256 samples). Without this, dense_w16 multiplies every feature by the wrong weight.
+# Rows of dense_w16 in the order the AIE delivers the flattened features. Keras flattens
+# time-major (row t*F + k). When only pools follow the last convolution, which runs in C
+# firings of 128 samples, the features arrive chunk-major instead:
+# row c*(F*T/C) + k*(T/C) + t', with t = c*(T/C) + t'.
 import math as _m
 _conv_stages = [st for st, k in enumerate(arch["kernels"]) if k]
 _s_last = _conv_stages[-1]
@@ -211,10 +194,10 @@ save("data/w18_weights-rtp.txt", dplan[2]["w_q"].T.flatten())
 save("data/w18_biases-rtp.txt", dplan[2]["b_q"])
 print(f"  dense: w16 {FLAT}x{DH} (two banks of {FLAT}x{half}), w17 {DH}x{DH}, w18 {DH}x24")
 
-# ---------------------------------------------------------------- headers
+# Headers
 convs = [p for p in plan if p["kind"] == "conv"]
 with open("act_shifts_top.h", "w") as f:
-    f.write("#pragma once\n// generated by gen_vectors.py\n\n")
+    f.write("#pragma once\n// Generated by gen_vectors.py.\n\n")
     for p in convs:
         f.write(f"static constexpr int ACT_SHIFT_{p['name'].upper()} = {p['ACT']};\n")
     for nm, d in zip(("W16", "W17", "W18"), dplan):
@@ -223,14 +206,13 @@ with open("act_shifts_top.h", "w") as f:
     for nm, d in zip(("W16", "W17", "W18"), dplan):
         f.write(f"static constexpr float SCALE_ACT_{nm} = {d['sc']:.10e}f;\n")
 with open("arch_top.h", "w") as f:
-    f.write("#pragma once\n// generated by gen_vectors.py -- architecture of " + os.path.basename(a.run.rstrip('/')) + "\n")
+    f.write("#pragma once\n// Architecture of " + os.path.basename(a.run.rstrip('/')) + ", generated by gen_vectors.py.\n")
     f.write(f"static constexpr unsigned NET_FILTERS = {F};\nstatic constexpr unsigned NET_FLAT    = {FLAT};\n"
             f"static constexpr unsigned NET_DENSE   = {DH};\n")
-    f.write("// conv stages: " + ", ".join(f"{p['name']}(K={p['K']})" for p in convs) + "; other stages pool only\n")
-# ---- SELU lookup tables for dense_w16_lut / dense_w17_lut -------------------------------
-# The table reproduces float32 SELU of the negative inputs bit for bit: float32 constants,
-# a fixed order of operations, round-half-away. It stops once the output has settled to its
-# limit (the last entry then covers every larger negative input), rounded up to 16 entries.
+    f.write("// Convolution stages: " + ", ".join(f"{p['name']}(K={p['K']})" for p in convs) + "; the other stages only pool\n")
+# SELU lookup tables for dense_w16_lut and dense_w17_lut
+# float32 SELU of the negative inputs, rounded half away from zero, up to where the output
+# settles; the last entry covers every larger negative input.
 def selu_table(sc):
     f32 = np.float32
     SS, SA = f32(Q.SELU_S), f32(Q.SELU_A)
@@ -250,9 +232,8 @@ for nm, d in zip(("w16", "w17"), dplan[:2]):
     tab = selu_table(d["sc"])
     stale = f"data/{nm}_selu_lut-rtp.txt"
     if len(tab) > SELU_LUT_MAX:
-        # A small scale means SELU never settles within int16, so the table would need up to
-        # 32,768 entries (64 KB). Write none: the graph generators then stop, as the dense
-        # layers of this network do not fit a tile.
+        # SELU does not settle within int16 at this scale, and the table would not fit a
+        # tile: write none, so the graph generators stop.
         if os.path.exists(stale): os.remove(stale)
         print(f"  {nm}: SCALE_ACT {d['sc']:.4e} needs {len(tab)} entries (> {SELU_LUT_MAX}): "
               f"NO table written: the dense layer does not fit a tile with it")
@@ -272,7 +253,7 @@ for nm, d in zip(("w16", "w17"), dplan[:2]):
     if not k1: print(f"WARNING: could not set NLUT in the local dense_{nm}_lut_graph.h")
     open(f"dense_{nm}_lut_graph.h", "w").write(f"// Local copy generated by gen_vectors.py.\n\n{txt}")
 
-# ---- softmax lookup table for dense_w18_lut ------------------------------------------------
+# Softmax lookup table for dense_w18_lut
 # lut[d] = round(32767 * exp(-s * d)) for the distance d = max_logit - logit, with s the
 # layer's output scale. It ends where the value rounds to 0.
 SOFTMAX_LUT_MAX = 8192     # 16 KB: fits beside w18's 3 KB of weights
@@ -284,7 +265,7 @@ sm_file = "data/w18_softmax_lut-rtp.txt"
 print("\nsoftmax table (dense_w18_lut):")
 if n18 > SOFTMAX_LUT_MAX:
     if os.path.exists(sm_file): os.remove(sm_file)
-    print(f"  w18: SCALE_ACT {s18:.4e} needs {n18} entries (> {SOFTMAX_LUT_MAX}): NO table written -- "
+    print(f"  w18: SCALE_ACT {s18:.4e} needs {n18} entries (> {SOFTMAX_LUT_MAX}): no table written: "
           f"the dense layer does not fit a tile with it")
 else:
     save(sm_file, e18[:n18])
@@ -301,9 +282,9 @@ else:
         print(f"  (no {src}: copy dense_w18_lut_graph.h there to build with the table)")
 
 if DH != 64:
-    print(f"\nNOTE: dense width {DH} != 64 -- dense_w17/w18 graphs hard-code 64 and need editing.")
+    print(f"\nNOTE: dense width {DH} != 64: the dense_w17 and w18 graphs assume 64.")
 
-# ---------------------------------------------------------------- FFT artefacts
+# FFT weights and shifts
 if a.fft:
     pred_fft = np.concatenate([Q.int_forward(X[i:i+64], sc_in, plan, dplan, "fft")
                                for i in range(0, N, 64)])
@@ -319,9 +300,7 @@ if a.fft:
             # One kernel per (input channel c, output group g): H[o in g][c][bin], NFFT*OG cint16
             if f_["NB"] != 1:
                 sys.exit(f"{nm}: the cascade layout needs one block per channel (NB={f_['NB']}): use --nfft full")
-            # Largest group whose weights fit 16 KB per kernel. Where its inverse transform would
-            # take 4 blocks of 1,024 per firing, which the DSP Library gets wrong on the AI Engine
-            # (designs/test/fft_windows), gen_fft_graph.py splits it in two transforms of 2.
+            # Largest group whose weights fit 16 KB per kernel
             og = OGO.get(nm) or max(o for o in range(1, F + 1) if F % o == 0 and nf * o * 4 <= 16384)
             if F % og: sys.exit(f"{nm}: {F} output channels not divisible by groups of {og}")
             ng = F // og
@@ -333,7 +312,7 @@ if a.fft:
                     np.savetxt(f"data/{nm}_hcas_{c}_{g}-rtp.txt", inter, fmt="%d")
             u = nm.upper()
             with open(f"data/{nm}_fft_shifts.h", "w") as fh:
-                fh.write("// generated by gen_vectors.py -- do not edit\n#pragma once\n")
+                fh.write("// Generated by gen_vectors.py; do not edit.\n#pragma once\n")
                 for k_ in ("HS", "SF", "SM", "SI"):
                     fh.write(f"static constexpr int {k_}_{u} = {f_[k_]};\n")
                 fh.write(f"static constexpr unsigned NFFT_{u} = {nf};\nstatic constexpr unsigned L_{u}    = {f_['L']};\n")
@@ -342,10 +321,7 @@ if a.fft:
             print(f"  {nm:>4s}: NFFT {nf}, one block, {ng} chain(s) x {IN} kernels, {og} output channels each: "
                   f"{og*nf*4/1024:.1f} KB of H per kernel, inverse transform of {og} x {nf} per chain")
             continue
-        # Two memories bound a shard: its slice of H (ops*IN*NFFT cint16) and its regroup
-        # input (NB blocks * ops channels * NFFT cint16, single-buffered). For deep layers H
-        # binds; for w1 (1024 samples, 18 blocks) the regroup buffer does -- which is why the
-        # 32-filter w1 needed 8 shards although its whole H is only 16 KB.
+        # A shard must fit its slice of H in 16 KB and its regroup input in 18 KB
         if nm in SHARDS: ns = SHARDS[nm]
         else:
             ns = next(s for s in range(1, F + 1) if F % s == 0
@@ -360,7 +336,7 @@ if a.fft:
             np.savetxt(f"data/{nm}_hfft_{s}-rtp.txt", inter, fmt="%d")
         u = nm.upper()
         with open(f"data/{nm}_fft_shifts.h", "w") as fh:
-            fh.write("// generated by gen_vectors.py -- do not edit\n#pragma once\n")
+            fh.write("// Generated by gen_vectors.py; do not edit.\n#pragma once\n")
             for k_ in ("HS", "SF", "SM", "SI"):
                 fh.write(f"static constexpr int {k_}_{u} = {f_[k_]};\n")
             fh.write(f"static constexpr unsigned NFFT_{u} = {nf};\nstatic constexpr unsigned L_{u}    = {f_['L']};\n")

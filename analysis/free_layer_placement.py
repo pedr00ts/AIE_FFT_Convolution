@@ -1,24 +1,15 @@
 #!/usr/bin/env python3
 """
-free_layer_placement.py -- a placement (.aiecst) with some layers left for the compiler to place.
+Copy a placement (.aiecst) with some layers left for the compiler to place.
 
     python3 free_layer_placement.py placement.aiecst placement_free.aiecst --free w3
     python3 free_layer_placement.py placement.aiecst placement_tiles.aiecst --free w3 --tiles-only
-
-A placement taken from Work/temp/radioml_top_app_aie_mapped.aiecst pins every kernel to a tile
-(NodeConstraints: tile, reserved_memory for its stack) and every buffer to a bank and offset
-(PortConstraints: buffers). When a layer's graph changes after the placement was taken (more
-inverse transforms, other buffer sizes), its old buffer offsets overlap the new buffers and the
-compiler stops with AIE-PRE-MAPPER-49. This drops every constraint that names a layer in --free
-(kernels, subgraphs and ports whose name contains _<layer> followed by [ . _ or the end), so
-those layers are placed afresh while the rest keep their places.
-
---tiles-only also drops the stacks and every buffer constraint, keeping only the kernel tiles
-and the shim (PLIO/GMIO) locations: the looser fallback.
-
---drop-io drops the I/O ports' shim locations (plio_*, gmio_* nodes), for seeding a board
-compile (GMIO, make hw) with the placement of a timing-simulation build (PLIO), or back:
     python3 free_layer_placement.py Work/temp/radioml_top_app_aie_mapped.aiecst placement_board.aiecst --drop-io
+
+When the graph of a layer changes, its old buffer offsets collide with the new buffers
+(AIE-PRE-MAPPER-49). --free drops every constraint naming those layers. --tiles-only keeps
+only the kernel tiles and the I/O locations. --drop-io drops the PLIO and GMIO locations, to
+seed a board build with the placement of a simulation build, or the other way round.
 """
 import argparse, json, re
 
@@ -70,5 +61,5 @@ print(f"{a.dst}: nodes kept {n['kept']}, freed {n['freed']}"
 if a.drop_io and n["io"] == 0:
     print("note: no plio_*/gmio_* location in the file")
 if a.free and n["freed"] == 0 and n["ports_dropped"] == 0:
-    # not an error: a file whose layers were freed before (a seed) has nothing left to free
+    # A file whose layers were freed before has nothing left to free
     print(f"note: no constraint names a layer in {a.free}: already free, or check the layer names")

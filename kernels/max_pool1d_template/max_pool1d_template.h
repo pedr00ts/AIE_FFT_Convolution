@@ -2,8 +2,7 @@
 // Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
 // SPDX-License-Identifier: MIT
 //
-// Modified for VCK190 (AIE1): bfloat16 → int16.
-// Pure node-major flat processing.
+// Modified for the AIE of the VC1902: int16 instead of bfloat16, node-major layout.
 
 #pragma once
 

@@ -1,19 +1,16 @@
 #!/usr/bin/env bash
-# retry_full.sh -- compile and time designs whose saved placement no longer fits the graph.
+# Compile and time designs whose saved placement no longer fits the graph.
 #
 #   cd designs
 #   ./retry_full.sh C3-8/fft-full C2-8-K15/fft-full
 #
-# For each design, make timing is tried with these placements in turn, until one compiles and
-# the timing simulation writes its output:
-#   none   no placement: the compiler places everything
-#   free   <design>/placement.aiecst with the layers in FREE (default w3) left for the compiler,
-#          buffers and stacks of the other layers kept (analysis/free_layer_placement.py)
-#   tiles  kernel tiles only from <design>/placement.aiecst, FREE layers left out too
-# ATTEMPTS="free tiles" skips the no-placement try.
-# gen and x86all are not rerun: run_queue.sh must have done them with the current generator.
-# Each attempt's output goes to <design>/queue_timing_<attempt>.out; a design that succeeds is
-# compared and timed as in run_queue.sh and gets the .queue_done marker.
+# make timing is tried with each placement in turn until one compiles and simulates:
+#   none   the compiler places everything
+#   free   <design>/placement.aiecst without the layers in FREE (default w3)
+#   tiles  only the kernel tiles of <design>/placement.aiecst, without the FREE layers
+# ATTEMPTS="free tiles" skips the first. make gen and x86all must have been run by
+# run_queue.sh. Outputs go to <design>/queue_timing_<attempt>.out; a design that succeeds
+# gets a .queue_done marker.
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
 FREE=${FREE:-w3}

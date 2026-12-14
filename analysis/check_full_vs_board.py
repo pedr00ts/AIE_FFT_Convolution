@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""check_full_vs_board.py -- the full-set run must reproduce the 1,248-frame run exactly.
+"""
+The full-set run must reproduce the 1,248-frame run exactly.
 
     python3 analysis/check_full_vs_board.py results/board/out_d24_xe.txt results/board/out_full_d24_xe.txt
 
-The 1,248 board frames are the first two of each cell, so they are also in the full set.
-Every one of their rows (24 values) must be identical in both runs: same xclbin, same RTPs,
-same input values. Prints the number of identical rows and the first differing ones.
+The 1,248 frames are the first two of each cell, so they are also in the full set, and their
+outputs must be identical in both runs.
 """
 import csv, sys
 import numpy as np

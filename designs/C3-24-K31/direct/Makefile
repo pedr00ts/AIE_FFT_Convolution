@@ -1,17 +1,17 @@
-# C3-24-K31, direct design, as built for the VCK190 in Chapter 4.
+# C3-24-K31: direct convolution.
+# The design measured on the VCK190 in Chapter 4.
 #
-#   make gen        regenerate data/, the headers, graph and application from the trained
-#                   network (needs RADIOML_DATA with calib.hdf5; the shipped files are
-#                   these commands' output)
-#   make hw         compile for the board: libadf.a with GMIO ports, for system/Makefile
-#   make x86all     functional simulation (PLIO, file-fed), then compare with the integer model
-#   make simall     timing simulation with profiling (per-kernel cycles)
-#   make timing     timing simulation without profiling, for the interval
+#   make gen      data/, headers, graph and application from networks/C3-24-K31 (needs
+#                 RADIOML_DATA; the shipped files are its output)
+#   make x86all   functional simulation, compared with the integer model
+#   make simall   timing simulation with profiling
+#   make timing   timing simulation, for the interval
+#   make hw       board compile: libadf.a with GMIO ports
 #
-# placement.aiecst holds the placement of the kernels in the board build, and every target
-# compiles with it; PINS= (empty) leaves the placement to the compiler.
+# Every target compiles with the kernel placement in placement.aiecst; PINS= leaves it to
+# the compiler.
 #
-# DSPLIB_ROOT must point at the dsp folder of the AMD Vitis Libraries 2024.2.
+# DSPLIB_ROOT: the dsp folder of the AMD Vitis Libraries 2024.2.
 
 # The recipes pipe the tools through tee; pipefail keeps their exit status.
 SHELL       := /bin/bash
@@ -33,8 +33,7 @@ ifneq ($(PINS),)
 AIE_EXTRA   += --aie.constraints=$(abspath $(PINS))
 endif
 
-# Search order matters: the compiler looks in these folders, in this order, for headers and
-# for source() files, so the design's own copies in . and ./data come first.
+# Include path: the design's own copies in . and ./data come first.
 INCLUDES    := --include=. \
                --include=$(KERNELS)/conv1d_w1 \
                --include=$(KERNELS)/conv1d_template \

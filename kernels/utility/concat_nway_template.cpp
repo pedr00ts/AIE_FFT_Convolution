@@ -1,8 +1,7 @@
 #include "concat_nway_template.h"
 
-// pure data movement: SEG is a multiple of 16 and both ends are vector-aligned, so this
-// is aligned load/store throughout -- no unaligned store, which measured ~119 cycles
-// each elsewhere in this design.
+// Data movement only: SEG is a multiple of 16 and both ends are aligned, so every load and
+// store is aligned.
 template<unsigned SEG>
 static inline void cn_copy(const int16* __restrict s, int16* __restrict d)
 {

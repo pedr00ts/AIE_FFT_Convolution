@@ -1,7 +1,6 @@
 #include "fft_frontend_w1_async.h"
 
-// Same per-block code as fft_frontend_w1.cpp, reordered so blocks go out in order, each
-// into its own acquired output buffer.
+// As fft_frontend_w1.cpp, but each block goes to its own acquired output buffer, in order.
 template<unsigned IN_CH, unsigned NSAMP, unsigned K, unsigned NFFT, unsigned NBLOCKS>
 void fft_frontend_w1_async<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
     input_buffer<int16>&         __restrict data_iq,
@@ -13,7 +12,7 @@ void fft_frontend_w1_async<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
     const int16* in_ptr = data_iq.data();
     const aie::vector<int16, VEC> vz = aie::zeros<int16, VEC>();
 
-    // interior blocks: base(b) = b*L - SKEW >= 0  and  base(b) + NFFT <= NSAMP
+    // Interior blocks: b*L - SKEW >= 0 and b*L - SKEW + NFFT <= NSAMP
     constexpr int B_LO = ((int)SKEW + (int)L - 1) / (int)L;
     constexpr int B_HI_RAW = ((int)NSAMP - (int)NFFT + (int)SKEW) / (int)L;
     constexpr int B_HI = (B_HI_RAW > (int)NBLOCKS - 1) ? (int)NBLOCKS - 1 : B_HI_RAW;
@@ -23,7 +22,7 @@ void fft_frontend_w1_async<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
         int16* blk = reinterpret_cast<int16*>(out_blocks.data());
 
         if ((int)b >= B_LO && (int)b <= B_HI) {
-            // ---- interior: aligned stores, one load pair per 16 samples for both channels
+            // Interior: aligned stores, one load pair per 16 samples for both channels
             const int16* src = in_ptr + (unsigned)((int)b * (int)L - (int)SKEW) * IN_CH;
             int16* d0 = blk;                 // channel 0 (I)
             int16* d1 = blk + NFFT * 2;      // channel 1 (Q)
@@ -41,7 +40,7 @@ void fft_frontend_w1_async<IN_CH, NSAMP, K, NFFT, NBLOCKS>::run(
                 aie::store_v(d1 + 2 * i + VEC, zq.second);
             }
         } else {
-            // ---- edge: zero, then copy the valid span
+            // Edge: zero, then copy the valid span
             for (unsigned i = 0; i < IN_CH * NFFT * 2; i += VEC)
                 aie::store_v(blk + i, vz);
             const int base = (int)(b * L) - (int)SKEW;

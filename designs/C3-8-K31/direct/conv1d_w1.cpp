@@ -1,30 +1,12 @@
-// conv1d_w1.cpp -- first convolution layer, for odd kernel sizes up to 31; see conv1d_w1.h.
-//
-// This copy serves C3-24-K31: the design directory comes first in the include path, so it
-// replaces the shared kernel for this design only. It takes odd K up to 31 and computes
-// as the shared kernel for K <= 15.
-//
-// Each firing runs in two steps:
-//   1. One pass de-interleaves 16 IQ pairs per aligned 32-element load into an I row and
-//      a Q row. The NZERO_PAD offset is absorbed with shuffle_down_fill so every store is
-//      aligned (an unaligned store costs ~119 cycles here, an aligned one 1-2). The left
-//      context enters as the top lanes of the "previous" vector and the right padding is a
-//      shuffle against zeros, so nothing needs pre-zeroing.
-//   2. The convolution is an aie::sliding_mac<16, 8> per channel for every 16 outputs of
-//      a node, with the weights of the node as vector operands loaded once per node.
-//   For 9 <= K <= 15 each channel takes two 8-tap passes, and for 17 <= K <= 31 ceil(K/8)
-//   passes over two 32-sample vectors (at s and s+16); the rows then hold one more
-//   vector, of zeros.
-// The products are accumulated in acc48 without intermediate rounding, then shifted, and
-// the bias and ReLU applied.
+// First convolution layer, for odd kernel sizes up to 31; see conv1d_w1.h.
+// This design's copy of the shared kernel. For 17 <= K <= 31 each channel takes ceil(K/8)
+// passes over two 32-sample vectors, at s and s + 16, and each row has one more vector.
 #include <adf.h>
 #include <aie_api/aie.hpp>
 #include "conv1d_w1.h"
 
-// W1_REFERENCE = 1 selects a slow but plainly correct path for any kernel size, one tap at a
-// time with the weight broadcast, on the same padded I/Q buffers, to cross-check the
-// sliding_mac paths below. Define it with --aie.Xpreproc=-DW1_REFERENCE=1 among the
-// compiler options.
+// W1_REFERENCE = 1 selects a slow tap-by-tap path, to cross-check the sliding_mac paths
+// (--aie.Xpreproc=-DW1_REFERENCE=1).
 #ifndef W1_REFERENCE
 #define W1_REFERENCE 0
 #endif
@@ -53,11 +35,9 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
     TT_DATA* bufI = this->local_pad;
     TT_DATA* bufQ = this->local_pad + NSAMP_PADV;
 
-    // ---- 1. de-interleave into padded channel buffers, aligned stores only ------------
-    // Destination vector m of a channel holds x[16m-3 .. 16m+12], i.e.
-    //     shuffle_down_fill(prev, cur, 13) = [prev[13..15], cur[0..12]].
-    // m = 0: prev carries the left context in its top lanes (zeros on the first firing).
-    // m = NDST-1: cur is zeros, which writes the right padding.
+    // De-interleave into padded channel buffers, aligned stores only.
+    // Destination vector m is shuffle_down_fill(prev, cur, SH); for m = 0, prev holds the left
+    // context, and the last vector shuffles against zeros.
     {
         aie::vector<TT_DATA,16> prevI = aie::zeros<TT_DATA,16>();
         aie::vector<TT_DATA,16> prevQ = aie::zeros<TT_DATA,16>();
@@ -86,25 +66,22 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
         }
     }
 
-    // ---- save the last NZERO_PAD samples of each channel as the next left context -----
-    // buf[i] holds x[i - NZERO_PAD], so the last payload samples sit at NSAMP_REAL .. +2.
+    // Save the last NZERO_PAD samples of each channel as the next left context
     for (int j = 0; j < NZERO_PAD; j++) {
         this->left_ctx[j]             = bufI[NSAMP_REAL + j];
         this->left_ctx[NZERO_PAD + j] = bufQ[NSAMP_REAL + j];
     }
     this->invoke_cnt = (this->invoke_cnt + 1) % NSPLIT;
 
-    // ---- 2. convolution: sliding_mac, weights hoisted per node --------------------------
-    // out[s] = sum_t wI[t]*x_I[s+t-3] + wQ[t]*x_Q[s+t-3] = sum_t wI[t]*bufI[s+t] + ...
-    // 8 taps with the 8th forced to zero. Weight layout per node: [I_t0..t6, Q_t0..t6].
-    // The Q taps are loaded from one element EARLIER and shifted down, so the last node's
-    // load never reads past the end of the weight array.
+    // Convolution: sliding_mac, with the weights of each node loaded once.
+    // Weights per node: [I taps, Q taps]. The Q taps are loaded from one element earlier and
+    // shifted down, so the last node never reads past the weight array.
     constexpr unsigned LANES = 16, PTS = 8;
     auto p_out = aie::begin_restrict_vector<16>(data_o);
 
     if constexpr (W1_REFERENCE) {
         static_assert(KERNEL_SIZE <= 16, "the reference path shuffles by t < 16 only");
-        // ---- reference: out[s] = sum_t wI[t]*bufI[s+t] + wQ[t]*bufQ[s+t], tap by tap --------
+        // Reference path: one tap at a time
         for (unsigned out_n = 0; out_n < NNODES; out_n++) {
             const TT_DATA* p_wI = weights + out_n * 2 * KERNEL_SIZE;
             const TT_DATA* p_wQ = p_wI + KERNEL_SIZE;
@@ -114,7 +91,7 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
                 const aie::vector<TT_DATA,16> iLo = aie::load_v<16>(bufI + s), iHi = aie::load_v<16>(bufI + s + 16);
                 const aie::vector<TT_DATA,16> qLo = aie::load_v<16>(bufQ + s), qHi = aie::load_v<16>(bufQ + s + 16);
                 for (unsigned t = 0; t < KERNEL_SIZE; t++) {
-                    aie::vector<TT_DATA,16> vi = iLo;   // no ?: -- the AIE compiler rejects mixed operand types
+                    aie::vector<TT_DATA,16> vi = iLo;   // no ?:, the AIE compiler rejects mixed operand types
                     if (t) vi = aie::shuffle_down_fill(iLo, iHi, t);
                     aie::vector<TT_DATA,16> vq = qLo;
                     if (t) vq = aie::shuffle_down_fill(qLo, qHi, t);
@@ -127,7 +104,7 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
             }
         }
     } else if constexpr (KERNEL_SIZE <= 8) {
-        // ---- K <= 8: one 8-tap sliding_mac per channel -----------------------------------
+        // K <= 8: one 8-tap sliding_mac per channel
         for (unsigned out_n = 0; out_n < NNODES; out_n++) {
             const TT_DATA* p_wI = weights + out_n * 2 * KERNEL_SIZE;
             const TT_DATA* p_wQ = p_wI + KERNEL_SIZE;
@@ -151,10 +128,7 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
             }
         }
     } else if constexpr (KERNEL_SIZE <= 16) {
-        // ---- 9 <= K <= 15: taps 0..7 and 8..K-1 as two 8-tap sliding_macs per channel ----
-        // Same construction as conv1d_template: the high taps are loaded from an 8-wide
-        // window ENDING at tap K-1 and shifted down by 16-K with zero fill, so no load reads
-        // past the weight array. Weights hoisted per node.
+        // 9 <= K <= 15: taps 0..7 and 8..K-1 as two 8-tap sliding_macs per channel, as in conv1d_template
         for (unsigned out_n = 0; out_n < NNODES; out_n++) {
             const TT_DATA* p_wI = weights + out_n * 2 * KERNEL_SIZE;
             const TT_DATA* p_wQ = p_wI + KERNEL_SIZE;
@@ -182,11 +156,8 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
             }
         }
     } else {
-        // ---- 17 <= K <= 31: NP = ceil(K/8) 8-tap passes per channel -------------------------
-        // Pass p uses taps 8p..8p+7 on data starting 8p after s: passes 0,1 on the 32-sample
-        // vector at s (lanes 0 and 8), passes 2,3 on the vector at s+16. Taps of all passes but
-        // the last are full 8-wide loads; the last pass loads the window ending at tap K-1 and
-        // shifts it down by 8*NP-K with zero fill. Weights hoisted per node.
+        // 17 <= K <= 31: NP = ceil(K/8) 8-tap passes per channel, on the vectors at s and s + 16.
+        // The last pass loads the window ending at tap K-1 and shifts it down.
         constexpr unsigned NP  = (KERNEL_SIZE + 7) / 8;
         constexpr unsigned SHL = 8 * NP - KERNEL_SIZE;
         static_assert(NSAMP_PADV >= NSAMP_REAL + 32, "row must hold the s+16 load of the last block");
@@ -195,8 +166,8 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT,ACT_SHIFT,ACT_SHIFT_BIAS
             const TT_DATA* p_wQ = p_wI + KERNEL_SIZE;
             const aie::vector<TT_DATA,8> i0 = aie::load_unaligned_v<8>(p_wI);
             const aie::vector<TT_DATA,8> i1 = aie::load_unaligned_v<8>(p_wI + 8);
-            // taps 16..23 as a full pass only when NP == 4; for NP == 3 that load would read past
-            // the last node's Q taps, so it is not issued
+            // Taps 16..23 as a full pass only when NP == 4: for NP == 3 the load would read past the
+            // last node's Q taps
             aie::vector<TT_DATA,8> i2 = aie::zeros<TT_DATA,8>(), q2 = aie::zeros<TT_DATA,8>();
             if constexpr (NP == 4) {
                 i2 = aie::load_unaligned_v<8>(p_wI + 16);

@@ -1,14 +1,10 @@
-// dense_w18_lut.cpp -- output dense layer with a table-based softmax.
+// Output dense layer with a table-based softmax.
 // Derived from the dense layers of the AMD RadioML reference design (MIT licence,
 // Copyright (C) 2024, Advanced Micro Devices, Inc.).
 //
-// Softmax through a lookup table, with the scale s of the logits (SCALE_ACT of this layer):
-// softmax is shift-invariant but not scale-invariant. With d_i = max - l_i (an integer >= 0):
-//     e_i = lut[d_i]  (= round(32767 * exp(-s * d_i)), built on the host)   or 0 past the table
-//     p_i = round(32767 * e_i / sum_j e_j)            -- integer arithmetic only
-// The largest logit always gets lut[0] = 32767 (> 0), so the sum is never zero, and the
-// table is monotonic, so the argmax is that of the logits. Matches the exact float softmax
-// to within ~3 LSB of 32767, and takes the same time for every frame.
+// With d_i = max(l) - l_i, e_i = lut[d_i] = round(32767 * exp(-s * d_i)), or 0 past the
+// table, and p_i = round(32767 * e_i / sum(e)), in integer arithmetic. lut[0] = 32767, so
+// the sum is never zero.
 
 #include <adf.h>
 #include <aie_api/aie.hpp>
@@ -33,7 +29,7 @@ void dense_w18_lut<NSAMP,NNODES,NWEIGHTS,NBIASES,NLUT,ACT_SHIFT>::run(
   static_assert(NNODES % 8 == 0, "outputs are written 8 at a time");
   auto p_data = aie::begin_restrict_vector<16>(data_i);
 
-  // ---- logits: int64 dot product, shift, saturate, + bias
+  // Logits: int64 dot product, shift, saturate, add the bias
   int16_t inp[NSAMP];
   for (unsigned j = 0; j < NSAMP / 16; j++) {
     aie::vector<TT_DATA,16> v = *p_data++;
@@ -55,7 +51,7 @@ void dense_w18_lut<NSAMP,NNODES,NWEIGHTS,NBIASES,NLUT,ACT_SHIFT>::run(
     if (l > lmax) lmax = l;
   }
 
-  // ---- softmax: table lookup on the distance from the largest logit, integer normalisation
+  // Softmax: table lookup on the distance from the largest logit
   int32_t e[NNODES];
   int32_t sum = 0;
   for (unsigned i = 0; i < NNODES; i++) {
